@@ -795,7 +795,6 @@ function stateDice(S) {
   var d = [], t = [], wk = !/^s/i.test(S.day), stN = parseInt(S.stage, 10) || 0, together = !S.apart, wordsNow = false;
   var ACT_END_RX = /\b(?:stop the act|end the act|we(?:'re| are) done|pull(?:s|ed)? away from (?:her|you)|I pull away(?=\s*[.!?]*$)|step(?:s|ped)? back from (?:her|you)|I step back(?=\s*[.!?]*$)|walk(?:s|ed)? away from (?:her|you)|leave(?:s|d)? her|I stop(?=\s*[.!?]*$)|I let go(?: of (?:her|you))?(?=\s*[.!?]*$)|that's enough|enough for now|finish the scene)\b/i;
   var ACT_EXPLICIT_RX = /\b(penetrat\w*\s+(?:her|you)(?!\s+(?:defenses|mind|security|career|argument|point))|penetrat\w*\s+(?:her|your)\s+(?:vagina|pussy|ass)|fuck(?:s|ed|ing)?\s+(?:her|you|me|him)(?!\s+(?:up|over|off|plan|plans|schedule|career|chances|life|mind))|masturbat\w*|handjob|blow ?job|deep ?throat|cunnilingus|rimming|use your mouth on (?:her|you|me|him)|go down on (?:her|you)|put it inside (?:her|you)|put your cock|insert\w*\s+(?:your |his |my )?(?:cock|dick|penis|finger|toy)\s+(?:into|in)\s+(?:her|you|pussy|vagina|ass|mouth)|finger\w*\s+(?:her|you)(?:'s)?\s+(?:pussy|vagina|ass|clit)|touch\w* her (pussy|clit|breasts?|nipples?)|rub\w* her (pussy|clit|breasts?|nipples?)|suck\w* (?:my |your |his )?(cock|dick|penis|me|him|it)|lick\w* (?:my |your |his )?(cock|dick|penis)|put (?:my|your|his) cock in (?:her|your) mouth)\b/i;
-  var nonActionIntent = /\b(?:i want(?: to)?|i would like(?: to)?|i'd like(?: to)?|i wish|can we|could we|may we|would you|could you|will you|let's|let us)\b[^.!?]{0,80}\b(?:sex|fuck|penetrat\w*|anal|vaginal|oral|blow ?job|suck|blow|touch|kiss|finger|insert|lick|stroke|rub|come|cum|orgasm|climax)\b/i.test(lastMsg);
   var actionText = lastMsg.replace(/\b(?:i want(?: to)?|i would like(?: to)?|i'd like(?: to)?|i wish|can we|could we|may we|would you|could you|will you|let's|let us)\b[^.!?]{0,80}/ig, "");
   var actWas = /^1$/.test(String(S.act || "0")), actStarted = !actWas && !nonActionIntent && ACT_EXPLICIT_RX.test(actionText);
   var actEnding = (actWas || actStarted) && (ACT_END_RX.test(lastMsg) || LEAVE.test(lastMsg));
@@ -1490,6 +1489,7 @@ var SC_IN = String(context.character.scenario || "");
 var MEM_OLD = (SC_IN.match(/\[ENGINE MEMORY ([^\]]*)\]/) || [])[1] || "none";
 var count = (context.chat && context.chat.message_count) || 0;
 var lastMsg = String((context.chat && context.chat.last_message) || "");
+var nonActionIntent = /\b(?:i want(?: to)?|i would like(?: to)?|i'd like(?: to)?|i wish|can we|could we|may we|would you|could you|will you|let's|let us)\b[^.!?]{0,80}\b(?:sex|fuck|penetrat\w*|anal|vaginal|oral|blow ?job|suck|blow|touch|kiss|finger|insert|lick|stroke|rub|come|cum|orgasm|climax)\b/i.test(lastMsg);
 var chatL = (context.chat && context.chat.last_messages) || [];
 var isCmd = /^\s*\/\//.test(lastMsg);
 var paused = !isCmd && isPaused(chatL, lastMsg);
@@ -1609,7 +1609,7 @@ var S = readBotState();
   // --- rolls triggered by his message ---
   var trk, tr, bands, bi2, sb, pG, pF, res, tomorrowNote;
   for (trk in TR) {
-    if (!TR[trk].test(lastMsg)) { continue; }
+    if (nonActionIntent || !TR[trk].test(lastMsg)) { continue; }
     tr = rnd(); res = [];
     bands = [{ n: "0-1", s: 1, st: 2 }, { n: "2-3", s: 2.5, st: 3 }, { n: "4-5", s: 4.5, st: 4 }];
     for (bi2 = 0; bi2 < bands.length; bi2++) {
@@ -1622,7 +1622,7 @@ var S = readBotState();
       ". GOOD: it goes better than she can bear to admit; progress +1. LEVEL: exactly as her level allows, no progress. FAIL: her body will not, and it shows; she begs him to stop - not 'no', a bargain: she will practise alone and do it properly next time, and she means it; if he stops, 'practise " + trk + " alone @22:00' (or 07:00 next morning if it is later than 21:00) goes on open, and when it lands she really does it, ashamed, progress +1; if he pushes on with haste or pain it costs a level.");
     break;
   }
-  if (TR.anal.test(lastMsg)) { top.push("ANAL: if her anal level is below 2, it is closed - see TRAINING."); }
+  if (!nonActionIntent && TR.anal.test(lastMsg)) { top.push("ANAL: if her anal level is below 2, it is closed - see TRAINING."); }
   if (LEAVE.test(lastMsg)) { dice.push("IF HIS MESSAGE SAYS HE LEAVES: one sentence for it at most; the rest of the reply is already her own scene without him."); }
   if (ARRIVE.test(lastMsg)) {
     var tue = rnd() < 0.2 ? "on floor 60, outside the boardroom in a short break, people standing about" : "on floor 60 in the board meeting with Dave, or with its follow-ups";
