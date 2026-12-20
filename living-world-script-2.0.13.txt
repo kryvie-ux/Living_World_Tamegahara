@@ -13,7 +13,7 @@
 // below are organizational only; they do not change runtime behavior.
 // ============================================================================
 
-// LIVING WORLD 2.0.28 - Janitor AI, Advanced Script (ES5)
+// LIVING WORLD 2.0.29 - Janitor AI, Advanced Script (ES5)
 // AUTHOR: ChatGPT (OpenAI), Arousal subsystem rewrite prepared at the repository owner's request.
 // A thin engine: it keeps the clock, the calendar and time skips, where she is and whether he is with her,
 // her clothes and his orders, the open items with their hours, her stage and the hidden STATE line.
@@ -24,7 +24,7 @@
 // 1. RUNTIME CONFIGURATION
 // Versioning, deterministic/random rolls, and global calendar constants.
 // ---------------------------------------------------------------------------
-var SCRIPT_VERSION = "2.0.28";
+var SCRIPT_VERSION = "2.0.29";
 
 // Training-level narrative reference. Used by stateDice when a matching track is active.
 // Describes expression only; progression and level changes are handled elsewhere.
@@ -793,7 +793,7 @@ function activeActReplies() {
 }
 function stateDice(S) {
   var d = [], t = [], wk = !/^s/i.test(S.day), stN = parseInt(S.stage, 10) || 0, together = !S.apart, wordsNow = false;
-  var ACT_END_RX = /\b(?:stop the act|end the act|we(?:'re| are) done|pull(?:s|ed)? away from (?:her|you)|I pull away(?=\s*[.!?]*$)|step(?:s|ped)? back from (?:her|you)|I step back(?=\s*[.!?]*$)|walk(?:s|ed)? away from (?:her|you)|leave(?:s|d)? her|I stop(?=\s*[.!?]*$)|I let go(?: of (?:her|you))?(?=\s*[.!?]*$)|that's enough|enough for now|finish the scene)\b/i;
+  var ACT_END_RX = /\b(?:stop the act|end the act|we(?:'re| are) done|pull(?:s|ed)? away from (?:her|you)|I pull away(?=\s*[.!?]*$)|step(?:s|ped)? back from (?:her|you)|I step back(?=\s*[.!?]*$)|walk(?:s|ed)? away from (?:her|you)|leave(?:s|d)? her|I stop(?:\s+(?:fucking|penetrating|touching|rubbing|stroking|fingering|sucking|licking|masturbating))?[^.!?]{0,35}(?=\s*[.!?]*$)|I let go(?: of (?:her|you))?(?=\s*[.!?]*$)|that's enough|enough for now|finish the scene)\b/i;
   var ACT_EXPLICIT_RX = /\b(penetrat\w*\s+(?:her|you)(?!\s+(?:defenses|mind|security|career|argument|point))|penetrat\w*\s+(?:her|your)\s+(?:vagina|pussy|ass)|fuck(?:s|ed|ing)?\s+(?:her|you|me|him)(?!\s+(?:up|over|off|plan|plans|schedule|career|chances|life|mind))|masturbat\w*|handjob|blow ?job|deep ?throat|cunnilingus|rimming|use your mouth on (?:her|you|me|him)|go down on (?:her|you)|put it inside (?:her|you)|put your cock|insert\w*\s+(?:your |his |my )?(?:cock|dick|penis|finger|toy)\s+(?:into|in)\s+(?:her|you|pussy|vagina|ass|mouth)|finger\w*\s+(?:her|you)(?:'s)?\s+(?:pussy|vagina|ass|clit)|touch\w* her (pussy|clit|breasts?|nipples?)|rub\w* her (pussy|clit|breasts?|nipples?)|suck\w* (?:my |your |his )?(cock|dick|penis|me|him|it)|lick\w* (?:my |your |his )?(cock|dick|penis)|put (?:my|your|his) cock in (?:her|your) mouth|(?:make|have) her take (?:my|your|his) (?:cock|dick|penis) in (?:her|your) mouth|eat (?:her|you) out|use my mouth on (?:her|you)|lick\w* (?:her|your)(?:'s)? (?:pussy|vagina|clit))\b/i;
   var actionText = ACTION_AFTER_INTENT_RX.test(lastMsg) ? lastMsg.replace(/^.*?(?:[,.!?;]|\b(?:then|and then|and|but|so)\b)\s*/i, "") : lastMsg.replace(INTENT_PREFIX_RX, "");
   var actWas = /^1$/.test(String(S.act || "0")), actStarted = !actWas && !nonActionIntent && ACT_EXPLICIT_RX.test(actionText);
@@ -1489,14 +1489,14 @@ var SC_IN = String(context.character.scenario || "");
 var MEM_OLD = (SC_IN.match(/\[ENGINE MEMORY ([^\]]*)\]/) || [])[1] || "none";
 var count = (context.chat && context.chat.message_count) || 0;
 var lastMsg = String((context.chat && context.chat.last_message) || "");
-var INTENT_PREFIX_RX = /^\s*(?:i want(?: to)?|i would like(?: to)?|i'd like to|i plan to|i intend to|i might|i may|i will|i'll|i should|i could|i can|i need to|i have to|i must|i hope to|could i|can i|may i|should i|i am going to|i'm going to)\b/i;
-var ARRIVE_INTENT_PREFIX_RX = /^\s*(?:i want(?: to)?|i would like(?: to)?|i'd like to|i plan to|i intend to|i might|i may|i will|i'll|i should|i could|i can|i need to|i have to|i must|i hope to|could i|can i|may i|should i)\b/i;
-var ACTION_AFTER_INTENT_RX = /(?:[,.!?;]|\b(?:then|and then|and|but|so)\b)\s*i\s+(?:go|walk|ride|take|answer|fix|buy|get|pick up|visit|meet|send|sent|text|texted|message|messaged|email|emailed|write|wrote|warn|warned|hint|leave|left|search|searched|access|accessed|enter|entered|arrive|arrived|come|came|suck|fuck|penetrate|touch|kiss|finger|insert|lick|rub|stroke)\b/i;
+var INTENT_PREFIX_RX = /^\s*(?:i want(?: to)?|i would like(?: to)?|i'd like to|i plan to|i intend to|i might|i may|i will|i'll|i should|i could|i can|i need to|i have to|i must|i hope to|i wish(?: to)?|could i|can i|may i|should i|can we|could we|may we|would you|could you|will you|let's|let us|i am going to|i'm going to)\b/i;
+var ARRIVE_INTENT_PREFIX_RX = /^\s*(?:i want(?: to)?|i would like(?: to)?|i'd like to|i plan to|i intend to|i might|i may|i will|i'll|i should|i could|i can|i need to|i have to|i must|i hope to|i wish(?: to)?|could i|can i|may i|should i|can we|could we|may we|would you|could you|will you|let's|let us)\b/i;
+var ACTION_AFTER_INTENT_RX = /(?:[,.!?;]|\b(?:then|and then|and|but|so)\b)\s*i\s+(?:go|walk|ride|take|answer|fix|buy|get|pick up|visit|meet|send|sent|text|texted|message|messaged|email|emailed|write|wrote|warn|warned|hint|leave|left|search|searched|access|accessed|enter|entered|arrive|arrived|come|came|suck|fuck|penetrate|touch|kiss|finger|insert|lick|rub|stroke|have|masturbat\w*|give|receive|perform|eat|use|blow|cunnilingus|rimming)\b/i;
 function isIntentOnly(msg) { var x = String(msg || ""); return INTENT_PREFIX_RX.test(x) && !ACTION_AFTER_INTENT_RX.test(x); }
 function isArrivalIntent(msg) { var x = String(msg || ""); return ARRIVE_INTENT_PREFIX_RX.test(x) && !ACTION_AFTER_INTENT_RX.test(x); }
 var leaveNow = LEAVE.test(lastMsg) && !isIntentOnly(lastMsg);
 var arriveNow = ARRIVE.test(lastMsg) && !isArrivalIntent(lastMsg);
-var nonActionIntent = /\b(?:i want(?: to)?|i would like(?: to)?|i'd like(?: to)?|i wish|can we|could we|may we|would you|could you|will you|let's|let us)\b[^.!?]{0,80}\b(?:sex|fuck|penetrat\w*|anal|vaginal|oral|blow ?job|suck|blow|touch|kiss|finger|insert|lick|stroke|rub|plug|come|cum|orgasm|climax)\b/i.test(lastMsg) && !ACTION_AFTER_INTENT_RX.test(lastMsg);
+var nonActionIntent = isIntentOnly(lastMsg) && /\b(?:sex|fuck|penetrat\w*|anal|vaginal|oral|blow ?job|hand ?job|deep ?throat|suck|blow|touch|kiss|finger|insert|lick|stroke|rub|plug|come|cum|orgasm|climax|masturbat\w*|cunnilingus|rimming|eat out|go down|mouth)\b/i.test(lastMsg);
 var chatL = (context.chat && context.chat.last_messages) || [];
 var isCmd = /^\s*\/\//.test(lastMsg);
 var paused = !isCmd && isPaused(chatL, lastMsg);
@@ -1784,4 +1784,4 @@ var _marks = ["\n\n[ENGINE BLOCK]", "\n\n[WORLD ENGINE", "\n\n[PAUSED BY THE AUT
 for (_mi = 0; _mi < _marks.length; _mi++) { _ix = _baseSc.indexOf(_marks[_mi]); if (_ix !== -1 && (_cut === -1 || _ix < _cut)) { _cut = _ix; } }
 if (_cut !== -1) { _baseSc = _baseSc.slice(0, _cut); }
 context.character.scenario = _baseSc + "\n\n[ENGINE BLOCK]\n[ENGINE MEMORY " + memNew + " - bookkeeping, ignore it]" + out;
-// END OF SCRIPT 2.0.28
+// END OF SCRIPT 2.0.29
