@@ -1467,6 +1467,7 @@ function budget(list) {
 // --- fragments: a block keeps its core; a part rides along only when the moment needs it ---
 function cutPart(r, a, b) { var i = r.indexOf(a), j; if (i === -1) { return r; } j = b ? r.indexOf(b, i) : -1; return r.slice(0, i) + (j === -1 ? "" : r.slice(j + b.length)); }
 function fragment(r, S, stN, sexy, msg) {
+  var bodyPos = sexy || /\b(bent|bend|front down|face down|kneel|knees|astride|on her back|against the wall|wall|hands and knees|elbows)\b/i.test(String(S.f.pos || "") + " " + msg);
   var clothesNow = /\b(blouse|skirt|tights|stocking|bra|panties|button|zip|dress|jacket|blazer|heels|shoes|undress|strip|wear|clothes)\b/i.test(msg) || !/^\s*nothing/i.test(String(S.changed || "nothing")) || !/^\s*none/i.test(String(S.f.orders || "none")) || !/^\s*none/i.test(String(S.f.habit || "none")) || S.h < 9;
   if (r.indexOf("TENSION 0-10") === 0) {
     if (stN > 2) { r = cutPart(r, "At stage 0-2, at 8 she gets out", "goes home. "); }
@@ -1623,18 +1624,24 @@ if (paused) { out = "\n\n[PAUSED BY THE AUTHOR. This overrides the scene header 
 // //chronicle, //probe, and utility commands.
 // --- author commands ---
 var cmdM = lastMsg.match(/^\s*\/\/\s*(act|resync|chapter|chronicle|help|probe|size|tasks)\b/i), cmd = cmdM ? cmdM[1].toLowerCase() : "";
-var unknownCmd = "";
 if (isCmd && !cmd) {
-  unknownCmd = (lastMsg.replace(/^\s+/, "").match(/^\/\/\S*/) || ["//"])[0].replace(/[^\x20-\x7e]/g, "?").slice(0, 30);
   out = "\n\n[AUTHOR COMMAND. Reply with exactly this text and nothing else: Команда не распознана]";
   cmd = "invalid";
   cmdNote = "This is an author command, not roleplay. Reply with exactly: Команда не распознана";
 }
 var ackTag = cmd ? "//" + cmd : "";
+var cmdTail = lastMsg.replace(/^\\s*\\/\\/\\s*[a-z]+\\b/i, "").replace(/^\\s+|\\s+$/g, "");
+var validTail = cmd === "chapter" ? /^(day|more)?$/i.test(cmdTail) : cmd === "chronicle" ? /^(compress)?$/i.test(cmdTail) : cmd === "act" ? !cmdTail : !cmdTail;
+if (cmd && cmdTail && !validTail) {
+  cmd = "invalid";
+  ackTag = "";
+  out = "\\n\\n[AUTHOR COMMAND. Reply with exactly this text and nothing else: Команда не распознана]";
+  cmdNote = "This is an author command, not roleplay. Reply with exactly: Команда не распознана";
+}
 if (cmd === "act") {
   var rawAct = lastMsg.replace(/^\s*\/\/\s*act\s*/i, "").replace(/^\s+|\s+$/g, "");
   if (rawAct) {
-    cmd = "invalid"; unknownCmd = "//act " + rawAct;
+    cmd = "invalid";
     out = "\n\n[AUTHOR COMMAND. Reply with exactly this text and nothing else: Команда не распознана]";
     cmdNote = "This is an author command, not roleplay. Reply with exactly: Команда не распознана";
     ackTag = "";
