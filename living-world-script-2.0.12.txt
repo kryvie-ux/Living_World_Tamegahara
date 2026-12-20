@@ -1128,7 +1128,8 @@ function stateDice(S) {
   var mouthStim = !analStim && /\b(blow ?job|blow(?:s|ing)? (?:me|him|my (?:cock|dick|penis)|his (?:cock|dick|penis)|your (?:cock|dick|penis))|suck(?:ing|s)? (?:me|him|it|my (?:cock|dick|penis)|his (?:cock|dick|penis)|your (?:cock|dick|penis)|the (?:cock|dick|penis))|lick(?:s|ing)? (?:my|his|your) (?:cock|dick|penis)|go(?:es|ing)? down on (?:me|him|my (?:cock|dick|penis)|his (?:cock|dick|penis))|deep ?throat|her mouth on (?:me|him)|use your mouth on|oral sex|give (?:me )?(?:oral|a blow ?job)|put (?:my|his|your) (?:cock|dick|penis) in (?:her|your) mouth|her (?:mouth|lips) (?:on|around) (?:my|his|your) (?:cock|dick|penis))\b/i.test(lastMsg);
   var receivingStim = !analStim && !mouthStim && /\b(vaginal|vagina|penetrat\w*|inside (you|her)|fuck(s|ing)? (you|her)|cock (in|inside) (you|her)|make love|have sex with (you|her)|thrust (into|inside) (you|her)|slide (into|inside) (you|her)|insert (?:my|his|your) (?:cock|dick|penis) into (?:you|her))\b/i.test(lastMsg);
   var stimKind = analStim ? "anal" : mouthStim ? "mouth" : receivingStim ? "receiving" : "general";
-  var isStim = !actRequestOnly && !userOrgasmNow && !userOrgasmIntent && (stimRx.test(lastMsg) || mouthStim || receivingStim || analStim || kIn.length > 0);
+  var nonSexualKiss = /\bkiss(?:es|ed)?\b[^.!?]{0,25}\b(forehead|cheek|temple|hair)\b/i.test(lastMsg);
+  var isStim = !nonSexualKiss && !actRequestOnly && !userOrgasmNow && !userOrgasmIntent && (stimRx.test(lastMsg) || mouthStim || receivingStim || analStim || kIn.length > 0);
   var painNow = /\b(pain|painful|hurt|hurts|hurting|bruise|bruises|bruised|slap|slapped|slaps|spank|spanked|spanks|bite|bites|biting|pinch|pinches|pinched|twist|twists|twisted|clamp|clamps|clamped|tear|tearing|force|forced)\b/i.test(lastMsg) &&
     !/\bspanking\b/i.test(String(S.kinks || "") + " " + String(S.f.latent || ""));
   var skillMatch = trainingText.match(new RegExp("\\b" + stimKind + "\\s*(?:level\\s*)?(\\d)", "i"));
