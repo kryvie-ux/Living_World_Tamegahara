@@ -13,7 +13,7 @@
 // below are organizational only; they do not change runtime behavior.
 // ============================================================================
 
-// LIVING WORLD 2.0.26 - Janitor AI, Advanced Script (ES5)
+// LIVING WORLD 2.0.27 - Janitor AI, Advanced Script (ES5)
 // AUTHOR: ChatGPT (OpenAI), Arousal subsystem rewrite prepared at the repository owner's request.
 // A thin engine: it keeps the clock, the calendar and time skips, where she is and whether he is with her,
 // her clothes and his orders, the open items with their hours, her stage and the hidden STATE line.
@@ -24,7 +24,7 @@
 // 1. RUNTIME CONFIGURATION
 // Versioning, deterministic/random rolls, and global calendar constants.
 // ---------------------------------------------------------------------------
-var SCRIPT_VERSION = "2.0.26";
+var SCRIPT_VERSION = "2.0.27";
 
 // Training-level narrative reference. Used by stateDice when a matching track is active.
 // Describes expression only; progression and level changes are handled elsewhere.
@@ -613,7 +613,7 @@ var TASK_KEYS = [[/\b(rin|takahara|89)\b/i, /rin/i, TASK_WORD], [/\b(port|self-c
 var TAKE_VERB = /\b(go|goes|going|head|heading|walk|walks|ride|rides|take|takes|answer|fix|fixes|buy|get|pick up|visit|meet|show up|come|comes|up to|down to)\b|\u0438\u0434\u0443|\u043f\u043e\u0439\u0434\u0443|\u043f\u043e\u0435\u0434\u0443|\u0438\u0434\u0451\u043c|\u0441\u0445\u043e\u0436\u0443/i;
 function matchTask(msg, items, wantFailed) {
   var i, k, x, w, ws;
-  if (!TAKE_VERB.test(msg)) { return null; }
+  if (!TAKE_VERB.test(msg) || isIntentOnly(msg)) { return null; }
   for (i = 0; i < items.length; i++) {
     x = trim(items[i]); if (!x) { continue; }
     if (wantFailed ? !/^\s*(!\s*[123]\s*)?failed:/i.test(x) : !isPlayerTask(x)) { continue; }
@@ -795,9 +795,9 @@ function stateDice(S) {
   var d = [], t = [], wk = !/^s/i.test(S.day), stN = parseInt(S.stage, 10) || 0, together = !S.apart, wordsNow = false;
   var ACT_END_RX = /\b(?:stop the act|end the act|we(?:'re| are) done|pull(?:s|ed)? away from (?:her|you)|I pull away(?=\s*[.!?]*$)|step(?:s|ped)? back from (?:her|you)|I step back(?=\s*[.!?]*$)|walk(?:s|ed)? away from (?:her|you)|leave(?:s|d)? her|I stop(?=\s*[.!?]*$)|I let go(?: of (?:her|you))?(?=\s*[.!?]*$)|that's enough|enough for now|finish the scene)\b/i;
   var ACT_EXPLICIT_RX = /\b(penetrat\w*\s+(?:her|you)(?!\s+(?:defenses|mind|security|career|argument|point))|penetrat\w*\s+(?:her|your)\s+(?:vagina|pussy|ass)|fuck(?:s|ed|ing)?\s+(?:her|you|me|him)(?!\s+(?:up|over|off|plan|plans|schedule|career|chances|life|mind))|masturbat\w*|handjob|blow ?job|deep ?throat|cunnilingus|rimming|use your mouth on (?:her|you|me|him)|go down on (?:her|you)|put it inside (?:her|you)|put your cock|insert\w*\s+(?:your |his |my )?(?:cock|dick|penis|finger|toy)\s+(?:into|in)\s+(?:her|you|pussy|vagina|ass|mouth)|finger\w*\s+(?:her|you)(?:'s)?\s+(?:pussy|vagina|ass|clit)|touch\w* her (pussy|clit|breasts?|nipples?)|rub\w* her (pussy|clit|breasts?|nipples?)|suck\w* (?:my |your |his )?(cock|dick|penis|me|him|it)|lick\w* (?:my |your |his )?(cock|dick|penis)|put (?:my|your|his) cock in (?:her|your) mouth|(?:make|have) her take (?:my|your|his) (?:cock|dick|penis) in (?:her|your) mouth|eat (?:her|you) out|use my mouth on (?:her|you)|lick\w* (?:her|your)(?:'s)? (?:pussy|vagina|clit))\b/i;
-  var actionText = lastMsg.replace(/\b(?:i want(?: to)?|i would like(?: to)?|i'd like(?: to)?|i wish|can we|could we|may we|would you|could you|will you|let's|let us)\b[^.!?]{0,80}/ig, "");
+  var actionText = ACTION_AFTER_INTENT_RX.test(lastMsg) ? lastMsg.replace(/^.*?(?:[,.!?;]|\b(?:then|and then|and|but|so)\b)\s*/i, "") : lastMsg.replace(INTENT_PREFIX_RX, "");
   var actWas = /^1$/.test(String(S.act || "0")), actStarted = !actWas && !nonActionIntent && ACT_EXPLICIT_RX.test(actionText);
-  var actEnding = (actWas || actStarted) && (ACT_END_RX.test(lastMsg) || LEAVE.test(lastMsg));
+  var actEnding = (actWas || actStarted) && (ACT_END_RX.test(lastMsg) || leaveNow);
   var actNow = (actWas || actStarted) && !actEnding;
   var inAct = actNow, rails = together && /^none/i.test(trim(String(S.f.orders || "none"))) && /^none/i.test(trim(String(S.f.habit || "none")));
   function setApart(v) { S.apart = v; together = !v; inAct = actNow; rails = together && /^none/i.test(trim(String(S.f.orders || "none"))) && /^none/i.test(trim(String(S.f.habit || "none"))); }
@@ -854,7 +854,7 @@ function stateDice(S) {
     if (skipMin > 0 && S.apart && stN >= 1) { skipPull = true; }
   }
   var dayMont = false;
-  if (!mornJump && !sameDayTake && S.apart && DAYPASS.test(lastMsg) && !ARRIVE.test(lastMsg) && !/morning|next day|\u0443\u0442\u0440\u043e|\u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0438\u0439 \u0434\u0435\u043d\u044c/i.test(lastMsg)) {
+  if (!mornJump && !sameDayTake && S.apart && DAYPASS.test(lastMsg) && !arriveNow && !/morning|next day|\u0443\u0442\u0440\u043e|\u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0438\u0439 \u0434\u0435\u043d\u044c/i.test(lastMsg)) {
     var dTgt = /night falls/i.test(lastMsg) ? 21 * 60 : /evening comes/i.test(lastMsg) ? 19 * 60 + 30 : DAY_END;
     if (nowMin0 < dTgt) { skipMin = dTgt - nowMin0; explicitT = true; dayMont = true; }
   }
@@ -1063,7 +1063,7 @@ function stateDice(S) {
   var noticeable = herOffice(plW) ? ((loudW && doorOpen) || ((visW || exposedW) && !tinted)) : (crowd(S) >= 1 && (loudW || visW || exposedW));
   var ntc = knEff.match(/([A-Z][a-z]+)\s+noticing/);
   if (together && ntc && noticeable && !outsideIn && rnd() < 0.15) { outsideIn = true; t.push("NEXT STEP, rolled: " + ntc[1] + " is noticing and takes the next step in this reply - a knock, a question at the door, a reason to come in - and knows moves to suspicious."); }
-  if (HINT_RX.test(lastMsg) && !/dave calls|dave hears/i.test(opnB)) {
+  if (HINT_RX.test(lastMsg) && !isIntentOnly(lastMsg) && !/dave calls|dave hears/i.test(opnB)) {
     addX.push("Dave calls her about a hint that something is wrong with her " + stampAt(dnNow, Math.max(18 * 60 + 30, nowMin0 + skipMin + 30)));
     if (!/dave/i.test(knEff)) { knEff = (/^nobody/i.test(knEff) ? "" : knEff + "; ") + "Dave noticing - someone hinted that something is wrong with her"; knowsFix = knEff; }
   }
@@ -1072,11 +1072,11 @@ function stateDice(S) {
   for (dq2 = 0; dq2 < dueL.length; dq2++) { if (/dave hears/i.test(dueL[dq2]) && !/dave calls/i.test(opnB) && !/dave calls/i.test(addX.join(";"))) { addX.push("Dave calls her about what he heard " + stampAt(dnNow, Math.max(18 * 60 + 30, nowMin0 + skipMin + 30))); } }
   var cancM = lbt.match(/\b(cancel(s|led|ling)?|postpone(s|d)?|resched\w*|push(es|ed)? back|call(s|ed)? off|skip(s|ped)?|move(s|d)? the)\b[^.!?"]{0,40}\b(board|meeting|briefing|session|review|call|appointment)\b/i) || lbt.match(/\b(board|meeting|briefing|session|review|appointment)\b[\s\S]{0,120}?\b(cancel(s|led|ling)?|postpone(s|d)?|resched\w*|call(s|ed)? off)\b/i);
   if (cancM && !/dave asks (about|why she moved) the/i.test(opnB)) { if (/board/i.test(cancM[0])) { addX.push("Dave asks why she moved the board session - he was there " + stampAt(dnNow, nowMin0 + skipMin + 30)); } else { addX.push("Dave asks about the meeting she cancelled - the board office mentioned it " + stampAt(dnNow, Math.max(18 * 60 + 30, nowMin0 + skipMin + 30))); } }
-  var leavesNow = together && LEAVE.test(lastMsg);
+  var leavesNow = together && leaveNow;
   var rinSaw = "", rinOpp = [], tpi2;
   if (wk && !rinTicketDue && !/board/i.test(S.place) && nowMin0 + skipMin >= WORK_FROM * 60 && nowMin0 + skipMin <= WORK_TO * 60 && !/\brin\b[^;]*(noticing|suspicious|acting)/i.test(knEff)) {
     if (cancM) { rinOpp.push(["Rin Takahara hears it from the board office before Victoria's own email has gone out - Victoria Chen cancelled a meeting, no reason given", "Victoria cancelled a meeting with no reason"]); }
-    if (leavesNow || (together && S.apart === false && /office/i.test(S.place) && LEAVE.test(lastMsg))) { rinOpp.push(["Rin Takahara passes Victoria's office as the InfoSec technician comes out with his grey case, and looks at the closed door a second too long", "the InfoSec technician in Victoria's office, door closed"]); }
+    if (leavesNow || (together && S.apart === false && /office/i.test(S.place) && leaveNow)) { rinOpp.push(["Rin Takahara passes Victoria's office as the InfoSec technician comes out with his grey case, and looks at the closed door a second too long", "the InfoSec technician in Victoria's office, door closed"]); }
     if (SEARCH_RX.test(lbt)) { rinOpp.push(["Rin Takahara hears in passing that someone on 91 has been pulling personnel files", "someone on 91 pulling personnel files"]); }
     if (!/^(nothing|none)/i.test(S.changed) && !together) { rinOpp.push(["Rin Takahara sees Victoria in the corridor and notices what is different about her since the morning", "something about Victoria's clothes changed since the morning"]); }
     if (rinOpp.length && rnd() < 0.35) { var rOp = pick(rinOpp); rinSaw = rOp[0]; knEff = (/^nobody/i.test(knEff) ? "" : knEff + "; ") + "Rin noticing - " + rOp[1]; knowsFix = knEff; }
@@ -1089,7 +1089,7 @@ function stateDice(S) {
     if (!dlT) { continue; } dlA = stampAbs(S, dnNow, dlv[dli]);
     if (dlA !== null && dlA > nowAbs - 1 && dlA <= effAbs + 15 && lbt.indexOf(dlT.slice(0, 14)) === -1) { newTasks.push("Ticket on your rig, " + hm(Math.floor((dlA % 1440) / 60), dlA % 60) + ": " + dlT); }
   }
-  var goingUp = ARRIVE.test(lastMsg) || /\b(on my way|coming up|be right up|i'll come|i will come)\b/i.test(lastMsg) || /\b(go|goes|come|coming|head|heading|on my way|take the (lift|elevator))\b[^.]{0,30}\b(up|91|your office|her office|to you|to her)\b|\u0438\u0434\u0443|\u043f\u043e\u0434\u043d\u0438\u043c\u0430\u044e\u0441\u044c/i.test(lastMsg);
+  var goingUp = arriveNow || (!isArrivalIntent(lastMsg) && /\b(on my way|coming up|be right up|i'll come|i will come)\b/i.test(lastMsg)) || (!isArrivalIntent(lastMsg) && /\b(go|goes|come|coming|head|heading|on my way|take the (lift|elevator))\b[^.]{0,30}\b(up|91|your office|her office|to you|to her)\b|\u0438\u0434\u0443|\u043f\u043e\u0434\u043d\u0438\u043c\u0430\u044e\u0441\u044c/i.test(lastMsg));
   var dq3;
   if (S.apart && skipMin === 0 && !mornJump && !goingUp && SOLO_BUSY.test(lastMsg) && /["\u201c]|\?/.test(lastMsg)) { t.push("HE IS NOT HERE: his words reach her as a message on her phone, here and now, at " + (trim(S.place) || "where she is") + "; she stays where she is and answers from there, or does not."); }
   var pullNow = moveInSkip;
@@ -1202,7 +1202,7 @@ function stateDice(S) {
   }
   // apart: his message and her day
   if (S.apart) {
-    if (ARRIVE.test(lastMsg)) {
+    if (arriveNow) {
       var when = arrival(S, lastMsg), whereNow = findHer(when), officeVisit = /\b(her office|the office|her desk|floor 91|91st|91)\b/i.test(lastMsg), visitMin = when.h * 60 + when.m, visitDay = when.day.toLowerCase().slice(0, 3), afterHoursVisit = visitMin < 450 || visitMin >= 1080, weekendVisit = visitDay === "sat" || visitDay === "sun", officeEmptyVisit = afterHoursVisit || (weekendVisit && !/at her desk/i.test(whereNow)), meiAtDesk = !afterHoursVisit && !weekendVisit;
       if (officeVisit && visitDay === "tue" && visitMin === 14 * 60 + 30) { whereNow = "away from her office on a client lunch or site visit"; }
       var priorOfficeVisits = 0, pvi, pvm, officeVisitCount = 0;
@@ -1235,7 +1235,7 @@ function stateDice(S) {
       t.push("RIN FINDS HIM. This reply is not Victoria's scene. Rin Takahara, VP from floor 89, turns up where the technician is with a reason that does not quite hold - a ticket from 89 that asked for him by number, the same elevator, a corridor a VP has no business in. She flirts with him as openly as she flirts with everyone, asks one question that is not about the work, and wants him without hiding it: a move or a clear opening, on her terms, and she leaves first. Voice her; never write his answer. Update rin.");
       S.rinCame = true;
     }
-  } else if (LEAVE.test(lastMsg)) {
+  } else if (leaveNow) {
     t.push("IF HIS MESSAGE SAYS HE LEAVES: one sentence for it at most; the rest of the reply is her own scene without him.");
   }
   if (S.rinCame || /\bRin\b/i.test(lastMsg) || /\b(here|with her|present|in the room|beside|next to|close|near|watching|at the table)\b/i.test(String(S.f.rin || ""))) { d.push("VICTORIA AND RIN, bi " + S.bi + ": " + BI[Math.min(5, S.bi)] + ". Rin herself never crosses a line anyone could report; she waits for the weak moment and is simply there."); }
@@ -1489,7 +1489,14 @@ var SC_IN = String(context.character.scenario || "");
 var MEM_OLD = (SC_IN.match(/\[ENGINE MEMORY ([^\]]*)\]/) || [])[1] || "none";
 var count = (context.chat && context.chat.message_count) || 0;
 var lastMsg = String((context.chat && context.chat.last_message) || "");
-var nonActionIntent = /\b(?:i want(?: to)?|i would like(?: to)?|i'd like(?: to)?|i wish|can we|could we|may we|would you|could you|will you|let's|let us)\b[^.!?]{0,80}\b(?:sex|fuck|penetrat\w*|anal|vaginal|oral|blow ?job|suck|blow|touch|kiss|finger|insert|lick|stroke|rub|plug|come|cum|orgasm|climax)\b/i.test(lastMsg);
+var INTENT_PREFIX_RX = /^\s*(?:i want(?: to)?|i would like(?: to)?|i'd like to|i plan to|i intend to|i might|i may|i will|i'll|i should|i could|i can|i need to|i have to|i must|i hope to|could i|can i|may i|should i|i am going to|i'm going to)\b/i;
+var ARRIVE_INTENT_PREFIX_RX = /^\s*(?:i want(?: to)?|i would like(?: to)?|i'd like to|i plan to|i intend to|i might|i may|i will|i'll|i should|i could|i can|i need to|i have to|i must|i hope to|could i|can i|may i|should i)\b/i;
+var ACTION_AFTER_INTENT_RX = /(?:[,.!?;]|\b(?:then|and then|and|but|so)\b)\s*i\s+(?:go|walk|ride|take|answer|fix|buy|get|pick up|visit|meet|send|sent|text|texted|message|messaged|email|emailed|write|wrote|warn|warned|hint|leave|left|search|searched|access|accessed|enter|entered|arrive|arrived|come|came|suck|fuck|penetrate|touch|kiss|finger|insert|lick|rub|stroke)\b/i;
+function isIntentOnly(msg) { var x = String(msg || ""); return INTENT_PREFIX_RX.test(x) && !ACTION_AFTER_INTENT_RX.test(x); }
+function isArrivalIntent(msg) { var x = String(msg || ""); return ARRIVE_INTENT_PREFIX_RX.test(x) && !ACTION_AFTER_INTENT_RX.test(x); }
+var leaveNow = LEAVE.test(lastMsg) && !isIntentOnly(lastMsg);
+var arriveNow = ARRIVE.test(lastMsg) && !isArrivalIntent(lastMsg);
+var nonActionIntent = /\b(?:i want(?: to)?|i would like(?: to)?|i'd like(?: to)?|i wish|can we|could we|may we|would you|could you|will you|let's|let us)\b[^.!?]{0,80}\b(?:sex|fuck|penetrat\w*|anal|vaginal|oral|blow ?job|suck|blow|touch|kiss|finger|insert|lick|stroke|rub|plug|come|cum|orgasm|climax)\b/i.test(lastMsg) && !ACTION_AFTER_INTENT_RX.test(lastMsg);
 var chatL = (context.chat && context.chat.last_messages) || [];
 var isCmd = /^\s*\/\//.test(lastMsg);
 var paused = !isCmd && isPaused(chatL, lastMsg);
@@ -1623,7 +1630,7 @@ var S = readBotState();
     break;
   }
   if (!nonActionIntent && TR.anal.test(lastMsg)) { top.push("ANAL: if her anal level is below 2, it is closed - see TRAINING."); }
-  if (LEAVE.test(lastMsg)) { dice.push("IF HIS MESSAGE SAYS HE LEAVES: one sentence for it at most; the rest of the reply is already her own scene without him."); }
+  if (leaveNow) { dice.push("IF HIS MESSAGE SAYS HE LEAVES: one sentence for it at most; the rest of the reply is already her own scene without him."); }
   if (ARRIVE.test(lastMsg)) {
     var tue = rnd() < 0.2 ? "on floor 60, outside the boardroom in a short break, people standing about" : "on floor 60 in the board meeting with Dave, or with its follow-ups";
     dice.push("IF HE GOES TO HER NOW, where she is when he gets there: weekday before 07:30 - not in yet; Tue or Thu 10:00-13:00 - " + tue + "; other weekday hours 07:30-18:00 - " + weekdayPlace() + "; after 18:00 - gone for the day, never still at her office; weekend - usually at home and the office floor is empty. This is a fact; do not move her to suit him. If he specifically visits her office during working hours and she is away, Mei receives him and says Lady Victoria is not in; after hours the office is empty and Mei has left. Repeated unannounced visits are noticed by Mei from the third attempt and begin accumulating consequences.");
@@ -1777,4 +1784,4 @@ var _marks = ["\n\n[ENGINE BLOCK]", "\n\n[WORLD ENGINE", "\n\n[PAUSED BY THE AUT
 for (_mi = 0; _mi < _marks.length; _mi++) { _ix = _baseSc.indexOf(_marks[_mi]); if (_ix !== -1 && (_cut === -1 || _ix < _cut)) { _cut = _ix; } }
 if (_cut !== -1) { _baseSc = _baseSc.slice(0, _cut); }
 context.character.scenario = _baseSc + "\n\n[ENGINE BLOCK]\n[ENGINE MEMORY " + memNew + " - bookkeeping, ignore it]" + out;
-// END OF SCRIPT 2.0.26
+// END OF SCRIPT 2.0.27
