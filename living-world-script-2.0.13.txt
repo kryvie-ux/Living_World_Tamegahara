@@ -13,7 +13,7 @@
 // below are organizational only; they do not change runtime behavior.
 // ============================================================================
 
-// LIVING WORLD 2.0.34 - Janitor AI, Advanced Script (ES5)
+// LIVING WORLD 2.0.35 - Janitor AI, Advanced Script (ES5)
 // AUTHOR: ChatGPT (OpenAI), Arousal subsystem rewrite prepared at the repository owner's request.
 // A thin engine: it keeps the clock, the calendar and time skips, where she is and whether he is with her,
 // her clothes and his orders, the open items with their hours, her stage and the hidden STATE line.
@@ -24,7 +24,7 @@
 // 1. RUNTIME CONFIGURATION
 // Versioning, deterministic/random rolls, and global calendar constants.
 // ---------------------------------------------------------------------------
-var SCRIPT_VERSION = "2.0.34";
+var SCRIPT_VERSION = "2.0.35";
 
 // Training-level narrative reference. Used by stateDice when a matching track is active.
 // Describes expression only; progression and level changes are handled elsewhere.
@@ -1064,7 +1064,7 @@ function stateDice(S) {
   var noticeable = herOffice(plW) ? ((loudW && doorOpen) || ((visW || exposedW) && !tinted)) : (crowd(S) >= 1 && (loudW || visW || exposedW));
   var ntc = knEff.match(/([A-Z][a-z]+)\s+noticing/);
   if (together && ntc && noticeable && !outsideIn && rnd() < 0.15) { outsideIn = true; t.push("NEXT STEP, rolled: " + ntc[1] + " is noticing and takes the next step in this reply - a knock, a question at the door, a reason to come in - and knows moves to suspicious."); }
-  if (HINT_RX.test(lastMsg) && !isIntentOnly(lastMsg) && !/dave calls|dave hears/i.test(opnB)) {
+  if (HINT_RX.test(lastMsg) && (!isIntentOnly(lastMsg) || arriveNow) && !/dave calls|dave hears/i.test(opnB)) {
     addX.push("Dave calls her about a hint that something is wrong with her " + stampAt(dnNow, Math.max(18 * 60 + 30, nowMin0 + skipMin + 30)));
     if (!/dave/i.test(knEff)) { knEff = (/^nobody/i.test(knEff) ? "" : knEff + "; ") + "Dave noticing - someone hinted that something is wrong with her"; knowsFix = knEff; }
   }
@@ -1497,10 +1497,10 @@ var ACTION_AFTER_INTENT_RX = /(?:[,.!?;]|\b(?:then|and then|and|but|so)\b)\s*i\s
 function isIntentOnly(msg) { var x = String(msg || ""); return INTENT_PREFIX_RX.test(x) && !ACTION_AFTER_INTENT_RX.test(x); }
 function isTaskIntentOnly(msg) { var x = String(msg || ""); if (/^\s*(?:i am going to|i'm going to)\s+(?:the|a|my|our|her|his|rin(?:'s)?|floor|\d{1,3}|shop|store|pharmacy|chemist|office|tower|clinic|building)\b/i.test(x)) { return false; } return isIntentOnly(x); }
 function isArrivalIntent(msg) { var x = String(msg || ""); return ARRIVE_INTENT_PREFIX_RX.test(x) && !ACTION_AFTER_INTENT_RX.test(x); }
-var leaveNow = LEAVE.test(lastMsg) && !isIntentOnly(lastMsg);
 var arriveNow = ARRIVE.test(lastMsg) && !isArrivalIntent(lastMsg);
+var leaveNow = LEAVE.test(lastMsg) && (!isIntentOnly(lastMsg) || arriveNow);
 var actEndOnly = ACT_END_ONLY_RX.test(lastMsg.trim());
-var nonActionIntent = isIntentOnly(lastMsg) && /\b(?:sex|intercourse|fuck\w*|penetrat\w*|anal|vaginal|oral|blow ?job|hand ?job|deep ?throat|suck\w*|blow\w*|touch\w*|kiss\w*|finger\w*|insert\w*|lick\w*|stroke\w*|rub\w*|plug\w*|come|cum|orgasm\w*|climax\w*|masturbat\w*|cunnilingus|rimming|eat\w*\s+(?:her|you)\s+out|go(?:ing)? down|mouth)\b/i.test(lastMsg);
+var nonActionIntent = isIntentOnly(lastMsg) && !arriveNow && /\b(?:sex|intercourse|fuck\w*|penetrat\w*|anal|vaginal|oral|blow ?job|hand ?job|deep ?throat|suck\w*|blow\w*|touch\w*|kiss\w*|finger\w*|insert\w*|lick\w*|stroke\w*|rub\w*|plug\w*|come|cum|orgasm\w*|climax\w*|masturbat\w*|cunnilingus|rimming|eat\w*\s+(?:her|you)\s+out|go(?:ing)? down|mouth)\b/i.test(lastMsg);
 var chatL = (context.chat && context.chat.last_messages) || [];
 var isCmd = /^\s*\/\//.test(lastMsg);
 var paused = !isCmd && isPaused(chatL, lastMsg);
@@ -1788,4 +1788,4 @@ var _marks = ["\n\n[ENGINE BLOCK]", "\n\n[WORLD ENGINE", "\n\n[PAUSED BY THE AUT
 for (_mi = 0; _mi < _marks.length; _mi++) { _ix = _baseSc.indexOf(_marks[_mi]); if (_ix !== -1 && (_cut === -1 || _ix < _cut)) { _cut = _ix; } }
 if (_cut !== -1) { _baseSc = _baseSc.slice(0, _cut); }
 context.character.scenario = _baseSc + "\n\n[ENGINE BLOCK]\n[ENGINE MEMORY " + memNew + " - bookkeeping, ignore it]" + out;
-// END OF SCRIPT 2.0.34
+// END OF SCRIPT 2.0.35
