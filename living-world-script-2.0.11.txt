@@ -541,7 +541,7 @@ function parseState(text) {
   s.tension = f.tension !== undefined ? (parseInt(f.tension, 10) || 0) : Math.min(10, 2 * (parseInt((String(s.needs).match(/tension\s*(\d+)/i) || [0, 0])[1], 10) || 0)); s.cycle = f.cycle || ""; s.daynum = parseInt(f.daynum, 10) || 0; s.dave = f.dave || "-";
   s.intr = f.intr || "0"; s.call = f.call || "none"; s.knows = f.knows || "nobody"; s.done = f.done || "none";
    s.training = f.training || ""; s.kinks = f.kinks || "none"; s.changed = f.changed || "nothing"; s.bi = parseInt(f.bi, 10) || 0;
-  s.contraception = f.contraception || "condoms 0@drawer, pill 0, risk none, crisis none, implant none";
+  s.contraception = f.contraception || "condoms 0 drawer, pill none, risk none, crisis none, implant none";
   s.vknow = f.vknow || "condoms unchecked, missing unknown, thief unknown";
   s.aftermath = f.aftermath || "none"; s.purchases = f.purchases || "none";
   s.suspicion = f.suspicion || "Dave 0"; s.requests = f.requests || "none";
@@ -611,7 +611,7 @@ function openW(x) {
   return 1;
 }
 var CANON = ["baldr", "stage", "submission", "bi", "tension", "arousal", "act", "orgasms", "stim", "wears", "changed", "face", "orders", "habit", "pos", "hpos", "room", "open", "knows", "lies", "evidence", "rin", "name", "call", "on her", "cycle", "away", "daynum", "intr", "training", "kinks", "latent", "done", "contraception", "vknow", "aftermath", "purchases", "suspicion", "requests"];
-var CANON_DEF = { baldr: "on", stage: "0", submission: "0", bi: "0", tension: "0", arousal: "0", act: "0", orgasms: "0", stim: "none", wears: "-", changed: "nothing", face: "work makeup, fresh", orders: "none", habit: "none yet", pos: "-", hpos: "-", room: "-", open: "none", knows: "nobody", lies: "none", evidence: "none", rin: "none", name: "unknown", call: "none", "on her": "nothing", cycle: "-", away: "0", daynum: "1", intr: "0", training: "general level 0 0/3, mouth level 0 0/3, receiving level 0 0/3, anal level 0 0/3", kinks: "none", latent: "exhibitionism, praise, stockings, competence, women, nipples 1", done: "none", contraception: "condoms 0@drawer, pill 0, risk none, crisis none, implant none", vknow: "condoms unchecked, missing unknown, thief unknown", aftermath: "none", purchases: "none", suspicion: "Dave 0", requests: "none" };
+var CANON_DEF = { baldr: "on", stage: "0", submission: "0", bi: "0", tension: "0", arousal: "0", act: "0", orgasms: "0", stim: "none", wears: "-", changed: "nothing", face: "work makeup, fresh", orders: "none", habit: "none yet", pos: "-", hpos: "-", room: "-", open: "none", knows: "nobody", lies: "none", evidence: "none", rin: "none", name: "unknown", call: "none", "on her": "nothing", cycle: "-", away: "0", daynum: "1", intr: "0", training: "general level 0 0/3, mouth level 0 0/3, receiving level 0 0/3, anal level 0 0/3", kinks: "none", latent: "exhibitionism, praise, stockings, competence, women, nipples 1", done: "none", contraception: "condoms 0 drawer, pill none, risk none, crisis none, implant none", vknow: "condoms unchecked, missing unknown, thief unknown", aftermath: "none", purchases: "none", suspicion: "Dave 0", requests: "none" };
 var OUT_LABEL = { rin: "rival", baldr: "capsule" };
 var CANON_BARE = { baldr: 1, stage: 1, submission: 1, bi: 1 };
 function dressText(list, m) {
@@ -725,7 +725,7 @@ function stateDice(S) {
   var USER_ORGASM_PERMISSION_RX = /^\s*(can i|may i|можно|можно ли)\s*[?.!]*$/i;
   var USER_ORGASM_RX = /\b(i (?:just )?(?:came|have come|cum|finished|finish|orgasmed|orgasm|climaxed|climax)|i\x27ve (?:come|finished)|i have (?:come|finished))\b|\bя (?:кончил|кончаю|закончил)\b/i;
   var userOrgasmIntent = USER_ORGASM_INTENT_RX.test(lastMsg) || (USER_ORGASM_PERMISSION_RX.test(lastMsg) && (actWas || /\b(come|cum|finish|orgasm|climax)\b/i.test(lastBotText())));
-  var userOrgasmNow = USER_ORGASM_RX.test(lastMsg) && !userOrgasmIntent;
+  var userOrgasmNow = USER_ORGASM_RX.test(lastMsg) && !userOrgasmIntent && (actWas || /\b(cum|orgasm|climax|inside you|inside her)\b/i.test(lastMsg) || /\bя (?:кончил|кончаю|закончил)\b/i.test(lastMsg));
   var actEnding = actWas && (ACT_END_RX.test(actEventText) || LEAVE.test(lastMsg)), actNow = actWas && !actEnding;
   if (actStarted) { actNow = true; }
   var inAct = actNow, rails = together && /^none/i.test(trim(String(S.f.orders || "none"))) && /^none/i.test(trim(String(S.f.habit || "none")));
@@ -834,6 +834,26 @@ function stateDice(S) {
   if (mornJump) { skipMin = 0; eventInSkip = false; skipPull = false; t = t.filter(function (x) { return !/^(HER DECISION|WHERE THE TIME STOPS|TIME PASSES|HER MOVE|CONTINUE)/.test(x); }); }
   if (actWas && skipMin > 0 && !actEnding) { actEnding = true; actNow = false; inAct = false; }
   var effAbs = nowAbs + skipMin;
+  var contraceptionState = String(S.f.contraception || "none");
+  var crisisMatch = contraceptionState.match(/crisis\s+pending\s+(@(?:[A-Za-z]{3}[a-z]*\s+)?d?\d+\s+\d{1,2}:\d{2})/i);
+  if (crisisMatch) {
+    var crisisStartAbs = stampAbs(S, dnNow, crisisMatch[1]);
+    if (crisisStartAbs !== null && effAbs >= crisisStartAbs + 4320 && !/crisis\s+(?:prevented|hospital)/i.test(contraceptionState)) {
+      t.push("72-HOUR CONTRACEPTION DEADLINE: the emergency-pill deadline has passed without a recorded timely dose. Victoria now disappears into hospital for two days. Set contraception to crisis hospital with start and return stamps; set her place to hospital and apart=1. The user can visit her there. Do not narrate the medical episode in detail. On return she acts outwardly as if nothing happened, while keeping the record in STATE.");
+    }
+  }
+  var hospitalMatch = contraceptionState.match(/hospital\s+until\s+(@(?:[A-Za-z]{3}[a-z]*\s+)?d?\d+\s+\d{1,2}:\d{2})/i);
+  if (hospitalMatch) {
+    var hospitalUntilAbs = stampAbs(S, dnNow, hospitalMatch[1]);
+    if (hospitalUntilAbs !== null && effAbs >= hospitalUntilAbs) {
+      t.push("HOSPITAL RETURN: the two-day absence is over. Victoria returns to her ordinary routine and behaves outwardly as if nothing happened. Preserve the hospital history and any social consequences in STATE; do not erase them.");
+    } else if (/\b(visit|come to see|go to the hospital|at the hospital)\b/i.test(lastMsg)) {
+      t.push("HOSPITAL VISIT: Victoria is still in hospital. Allow the user to visit her there; do not move her to the office or home.");
+    }
+  }
+  if (/implant\s+(?:requested|awaiting approval)/i.test(contraceptionState) && /\b(yes|i agree|go ahead|do it|approved)\b/i.test(lastMsg)) {
+    t.push("IMPLANT APPROVED: the user explicitly agreed. Victoria can arrange the medical fitting; do not claim it is already installed until the fitting occurs on the page. Once fitted, record implant installed and disable cycle-related pregnancy risk.");
+  }
   if (!/^none/i.test(reqStateNow) && /pending/i.test(reqStateNow)) {
     var reqAbs = stampAbs(S, dnNow, reqStateNow);
     if (reqAbs !== null && reqAbs <= effAbs && !userOrdersItem && !userRefusesRequest) {
