@@ -308,19 +308,19 @@ var WEEK_EVENTS = [
   { w: 2, t: "her routine renewal appointment at Meridian, already postponed twice", d: "Thu", hm: "12:30" }
 ];
 var ACT_PLACES = [
-  { w: 3, p: "her office", d: ["Tue", "Wed", "Thu"], t: ["19:30", "13:05"], near: "Mei gone home, the floor half empty", pos: "against the edge of her desk, facing him", hpos: "one step in front of her, between her and the door" },
-  { w: 2, p: "conference room B on 91", d: ["Mon", "Wed", "Thu"], t: ["18:20"], near: "the next booking at 19:00, voices in the corridor", pos: "standing at the end of the long table", hpos: "by the door he has just locked" },
-  { w: 2, p: "supply closet at the end of the hall on 91", d: ["Tue", "Thu", "Fri"], t: ["15:40", "11:20"], near: "the whole floor at work behind one thin door", pos: "back against the shelves, folders at her shoulder", hpos: "close in front of her, the door behind him" },
-  { w: 2, p: "stairwell between 88 and 89", d: ["Wed", "Fri"], t: ["17:50"], near: "the fire doors bang somewhere above now and then", pos: "against the cold wall on the landing", hpos: "one step below her, so their eyes are level" },
-  { w: 2, p: "limo, parked in the tower garage", d: ["Thu", "Fri"], t: ["18:40"], near: "the driver behind the partition, the intercom off", pos: "on the back seat, against the far door", hpos: "on the seat beside her, turned toward her" },
-  { w: 2, p: "penthouse bathroom", d: ["Wed", "Sat"], t: ["23:10"], near: "Dave asleep down the hall", pos: "against the marble counter, the tap running", hpos: "behind her, in the mirror" },
-  { w: 2, p: "hotel suite after the gala", d: ["Thu"], t: ["23:40"], near: "the party still going two floors down", pos: "just inside the door, still in her coat", hpos: "in front of her, his back to the window" },
-  { w: 2, p: "nightclub restroom in the lower city", d: ["Fri", "Sat"], t: ["01:10"], near: "music through the wall, women coming and going outside the stall", pos: "inside the last stall, back to the partition", hpos: "in the stall with her, the latch shut" },
-  { w: 1, p: "alley behind a noodle bar in the lower city", d: ["Fri"], t: ["22:30"], near: "the street fifteen metres away, people passing the end of the alley", pos: "against the wet wall under a hard-light sign", hpos: "in front of her, shielding her from the street" },
-  { w: 2, p: "sub-level 3 racks", d: ["Tue", "Wed"], t: ["21:00", "14:30"], near: "another technician somewhere in the next aisles", pos: "against a rack, cold air at her back", hpos: "in front of her in the narrow aisle" },
-  { w: 1, p: "elevator, stopped between floors", d: ["Mon", "Thu"], t: ["20:15"], near: "the service panel that can crackle at any moment", pos: "against the mirrored wall", hpos: "between her and the doors" },
-  { w: 1, p: "boutique fitting room in the upper sector", d: ["Sat"], t: ["16:30"], near: "the saleswoman just outside the curtain", pos: "facing the mirror in a dress she has not paid for", hpos: "behind her in the narrow cubicle" },
-  { w: 1, p: "parked car in the lower city", d: ["Fri"], t: ["23:00"], near: "a police drone somewhere over the next street", pos: "in the passenger seat, the seat pushed back", hpos: "in the driver's seat, turned to her" }
+  { w: 3, p: "her office", d: ["Tue", "Wed", "Thu"], t: ["12:00", "20:30"], near: "Mei gone home, the floor half empty", pos: "against the edge of her desk, facing him", hpos: "one step in front of her, between her and the door" },
+  { w: 2, p: "conference room B on 91", d: ["Mon", "Wed", "Thu"], t: ["17:30", "20:30"], near: "the next booking at 19:00, voices in the corridor", pos: "standing at the end of the long table", hpos: "by the door he has just locked" },
+  { w: 2, p: "supply closet at the end of the hall on 91", d: ["Tue", "Thu", "Fri"], t: ["10:00", "18:00"], near: "the whole floor at work behind one thin door", pos: "back against the shelves, folders at her shoulder", hpos: "close in front of her, the door behind him" },
+  { w: 2, p: "stairwell between 88 and 89", d: ["Wed", "Fri"], t: ["16:00", "21:00"], near: "the fire doors bang somewhere above now and then", pos: "against the cold wall on the landing", hpos: "one step below her, so their eyes are level" },
+  { w: 2, p: "limo, parked in the tower garage", d: ["Thu", "Fri"], t: ["17:30", "23:30"], near: "the driver behind the partition, the intercom off", pos: "on the back seat, against the far door", hpos: "on the seat beside her, turned toward her" },
+  { w: 2, p: "penthouse bathroom", d: ["Wed", "Sat"], t: ["21:00", "02:00"], near: "Dave asleep down the hall", pos: "against the marble counter, the tap running", hpos: "behind her, in the mirror" },
+  { w: 2, p: "hotel suite after the gala", d: ["Thu"], t: ["20:00", "01:00"], near: "the party still going two floors down", pos: "just inside the door, still in her coat", hpos: "in front of her, his back to the window" },
+  { w: 2, p: "nightclub restroom in the lower city", d: ["Fri", "Sat"], t: ["22:00", "03:00"], near: "music through the wall, women coming and going outside the stall", pos: "inside the last stall, back to the partition", hpos: "in the stall with her, the latch shut" },
+  { w: 1, p: "alley behind a noodle bar in the lower city", d: ["Fri"], t: ["20:00", "02:00"], near: "the street fifteen metres away, people passing the end of the alley", pos: "against the wet wall under a hard-light sign", hpos: "in front of her, shielding her from the street" },
+  { w: 2, p: "sub-level 3 racks", d: ["Tue", "Wed"], t: ["13:00", "23:00"], near: "another technician somewhere in the next aisles", pos: "against a rack, cold air at her back", hpos: "in front of her in the narrow aisle" },
+  { w: 1, p: "elevator, stopped between floors", d: ["Mon", "Thu"], t: ["18:00", "23:00"], near: "the service panel that can crackle at any moment", pos: "against the mirrored wall", hpos: "between her and the doors" },
+  { w: 1, p: "boutique fitting room in the upper sector", d: ["Sat"], t: ["12:00", "19:00"], near: "the saleswoman just outside the curtain", pos: "facing the mirror in a dress she has not paid for", hpos: "behind her in the narrow cubicle" },
+  { w: 1, p: "parked car in the lower city", d: ["Fri"], t: ["20:00", "02:00"], near: "a police drone somewhere over the next street", pos: "in the passenger seat, the seat pushed back", hpos: "in the driver's seat, turned to her" }
 ];
 function kinkChance(n) { return n <= 1 ? 0.03 : n <= 3 ? 0.05 : n <= 5 ? 0.10 : n <= 10 ? 0.18 : n <= 15 ? 0.28 : n <= 20 ? 0.40 : 0.50; }
 function arrival(s, msg) {
@@ -1378,41 +1378,35 @@ var TOWER = /sub-level|server|rack|corridor|elevator|lobby|floor|ticket|tower|\b
 // [6A] Build a reproducible starting STATE for //act.
 // --- //act: jump to the first second of an act, random or seeded ---
 var ACT_SCENES = [
-  { id: "work", label: "workplace", rx: /her office|conference room|supply closet|stairwell|sub-level|elevator/i, prompt: "This is a work-linked encounter: tower routines, access rules and colleagues matter." },
-  { id: "private", label: "private", rx: /penthouse bathroom|hotel suite|parked car|limo/i, prompt: "This is a comparatively private encounter: establish why they are alone and what limits that privacy." },
-  { id: "public", label: "public or semi-public", rx: /nightclub restroom|alley|boutique fitting room|elevator/i, prompt: "This is a public or semi-public encounter: sightlines, passing people and the risk of being noticed matter." },
-  { id: "social", label: "social occasion", rx: /hotel suite|nightclub|boutique fitting room|limo/i, prompt: "This encounter grows out of a social occasion or public outing; retain its obligations and context." },
-  { id: "transit", label: "in transit", rx: /limo|elevator|stairwell|parked car/i, prompt: "Movement or a temporary stop is central; this is a transitional location." }
-];
-var ACT_PLACE_ALIASES = {
-  office: "her office", conference: "conference room", closet: "supply closet", stairwell: "stairwell",
-  limo: "limo", bathroom: "penthouse bathroom", hotel: "hotel suite", nightclub: "nightclub restroom",
-  alley: "alley", racks: "sub-level 3 racks", elevator: "elevator", fitting: "boutique fitting room", car: "parked car"
-};
-var ACT_EVENTS = [
-  { id: "deadline", label: "time pressure", prompt: "A real time constraint is already present: a booking, appointment or obligation begins within the next half hour. Name it and give a plausible time; it is not an emergency." },
-  { id: "interruption", label: "possible interruption", prompt: "Someone or a call could plausibly interrupt. Establish who is nearby or able to call and why, but do not force the interruption before the player acts." },
-  { id: "privacy", label: "privacy at risk", prompt: "Their privacy has one concrete weakness here - sound, a sightline, access records or people nearby. Do not claim anyone has already discovered them." },
-  { id: "arrival", label: "unexpected arrival", prompt: "A third party is arriving or has just contacted Victoria for an ordinary, plausible reason. Establish who and why; do not decide how the player responds." },
-  { id: "pretext", label: "ordinary pretext", prompt: "Victoria has a mundane reason to be at this place and time. Let that practical reason coexist with the private situation; invent no evidence or relationship milestone." }
+  { id: "work", label: "workplace", rx: /her office|conference room|supply closet|stairwell|sub-level|elevator/i, prompt: "Tower routines, access rules and colleagues matter." },
+  { id: "private", label: "private", rx: /penthouse bathroom|hotel suite|parked car|limo/i, prompt: "Establish why they are alone and what limits that privacy." },
+  { id: "public", label: "public or semi-public", rx: /nightclub restroom|alley|boutique fitting room|elevator/i, prompt: "Sightlines, passing people and the risk of being noticed matter." },
+  { id: "social", label: "social occasion", rx: /hotel suite|nightclub|boutique fitting room|limo/i, prompt: "Retain the obligations and context of the social occasion." },
+  { id: "transit", label: "in transit", rx: /limo|elevator|stairwell|parked car/i, prompt: "Movement or a temporary stop is central." }
 ];
 function actSceneFor(place) {
   var i;
   for (i = 0; i < ACT_SCENES.length; i++) { if (ACT_SCENES[i].rx.test(place)) { return ACT_SCENES[i]; } }
   return ACT_SCENES[0];
 }
-function buildAct(opts, stForce) {
-  opts = opts || {};
-  var pool = [], i, pl, scene, eventDef, placeKey = String(opts.place || "").toLowerCase();
-  for (i = 0; i < ACT_PLACES.length; i++) {
-    if (placeKey && ACT_PLACES[i].p.toLowerCase().indexOf(placeKey) === -1) { continue; }
-    if (opts.scene && !opts.scene.rx.test(ACT_PLACES[i].p)) { continue; }
-    pool.push(ACT_PLACES[i]);
+function randomActTime(range) {
+  var a = range[0].split(":"), b = range[1].split(":");
+  var start = parseInt(a[0], 10) * 60 + parseInt(a[1], 10);
+  var end = parseInt(b[0], 10) * 60 + parseInt(b[1], 10);
+  if (end < start) { end += 1440; }
+  var mins = rint(start, end) % 1440;
+  return (mins / 60 < 10 ? "0" : "") + Math.floor(mins / 60) + ":" + (mins % 60 < 10 ? "0" : "") + (mins % 60);
+}
+function buildAct() {
+  var pl = pick(ACT_PLACES), scene = actSceneFor(pl.p), dnPool = [], i, dn, day, mo, tm;
+  for (i = 1; i <= 365; i++) {
+    if (pl.d.indexOf(DAYS[(i - 1) % 7]) !== -1) { dnPool.push(i); }
   }
-  if (!pool.length) { return { error: "No ACT place matches that scene/place combination." }; }
-  pl = pick(pool); scene = opts.scene || actSceneFor(pl.p); eventDef = opts.event || pick(ACT_EVENTS);
-  var day = pl.d[rint(0, pl.d.length - 1)], tm = pl.t[rint(0, pl.t.length - 1)];
-  var r = rnd(), st = stForce || (r < 0.4 ? 3 : r < 0.85 ? 4 : 5), sub = st === 3 ? 2 : 3;
+  dn = dnPool[rint(0, dnPool.length - 1)];
+  day = capw(DAYS[(dn - 1) % 7]);
+  mo = dateOf(dn).m;
+  tm = randomActTime(pl.t);
+  var st = rint(3, 5), sub = st === 3 ? 2 : 3;
   var baldr = st === 5 ? rint(2, 6) + " days" : "on";
   var evening = /gala|nightclub|hotel|boutique/.test(pl.p);
   var orders = st === 3 ? (rnd() < 0.5 ? "none" : "stockings instead of tights") : st === 4 ? "stockings instead of tights; skirts to mid-thigh or shorter; top two buttons open" : "stockings instead of tights; skirts to mid-thigh or shorter; top two buttons open; no bra";
@@ -1427,13 +1421,12 @@ function buildAct(opts, stForce) {
     wears = "black blazer, ivory silk blouse with the top two buttons open" + (st === 5 ? " and nothing under it" : "") + ", black pencil skirt to mid-thigh, sheer black stockings with a garter belt, black stilettos, hair up";
   }
   var cr = rnd(), cyc = cr < 0.25 ? "dangerous day " + rint(1, 3) : cr < 0.5 ? "after " + rint(1, 3) : "safe day " + rint(2, 20);
-  var dn = 7 * rint(1, 5) + DAYS.indexOf(String(day).toLowerCase().slice(0, 3)) + 1, mo = dateOf(dn).m;
   var kink = "exhibitionism, praise, stockings, competence, women";
   var historyPrompt = st === 3
-    ? "RELATIONSHIP HISTORY: this is not their first meeting. They have met repeatedly, and at least one sexual encounter between them has already happened; that encounter is part of the history that brought them to stage 3. Do not portray this as their first sexual experience together. No exact visit counter is tracked."
+    ? "They have met repeatedly and at least one sexual encounter has already happened; this is not their first."
     : st === 4
-      ? "RELATIONSHIP HISTORY: they have met repeatedly and have had more than one sexual encounter. Do not reset their history or treat this as a first encounter."
-      : "RELATIONSHIP HISTORY: this is an established, repeated relationship with prior sexual encounters. Stage 5 is not a first-time situation. Do not invent a numeric visit counter.";
+      ? "They have met repeatedly and had more than one sexual encounter; do not reset their history."
+      : "This is an established relationship with prior sexual encounters, not a first-time situation.";
   var line = "STATE: " + day + " " + tm + " | " + pl.p + " | " + seasonWeather(mo, "") + " | together | capsule " + baldr + " | stage " + st + " | submission " + sub + " | bi 0" +
     " | tension: " + rint(3, 6) + "/10 | arousal: " + rint(2, 4) + " | act: 0 | orgasms: 0 | stim: none" +
     " | wears: " + wears + " | changed: nothing | face: " + (evening ? "evening makeup, fresh" : "work makeup, fresh") + " | orders: none | habit: " + (orders === "none" ? "none yet" : orders) +
@@ -1445,9 +1438,10 @@ function buildAct(opts, stForce) {
     " | contraception: condoms=0@none, pill=0, pill_taken=0, deadline=none, implant=none, crisis=none, hospital=0" +
     " | aftermath: oral=none, external=none, vaginal=none, anal=none, cleanup=none, leakage=none, plug=0" +
     " | purchases: none | requests: none | issues: none | suspicion: dave=0, others=none | vknows: condoms=unchecked, residue=unnoticed";
-  return { line: line, near: pl.near, cov: placeIs(pl.p, COVERED), scene: scene, event: eventDef, history: historyPrompt };
+  return { line: line, near: pl.near, cov: placeIs(pl.p, COVERED), scene: scene, season: SEASON[mo].n + " (" + SEASON[mo].t + ")", history: historyPrompt };
 }
 
+// [6B] Read the current message, chat context, prior STATE, and engine memory.
 // [6B] Read the current message, chat context, prior STATE, and engine memory.
 // --- this turn ---
 context.character = context.character || {};
@@ -1657,78 +1651,19 @@ if (isCmd && !cmd) {
 }
 var ackTag = cmd ? "//" + cmd : "";
 if (cmd === "act") {
-  var rawAct = lastMsg.replace(/^\s*\/\/\s*act\s*/i, "").toLowerCase().replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
-  var tokens = rawAct ? rawAct.split(" ") : [], sceneId = "", placeId = "", eventId = "", stF = 0, seedN = 0, seedSeen = false, badAct = "", ai, tok;
-  for (ai = 0; ai < tokens.length; ai++) {
-    tok = tokens[ai];
-    if (ai === tokens.length - 1 && ["scene","type","place","event","stage","seed"].indexOf(tok) !== -1) { continue; }
-    if (tok === "seed" && ai + 1 < tokens.length && /^\d+$/.test(tokens[ai + 1])) {
-      if (seedSeen) { badAct = "duplicate seed"; break; }
-      seedSeen = true; seedN = parseInt(tokens[++ai], 10);
-      if (seedN < 1) { badAct = "seed must be a positive integer"; break; }
-      continue;
-    }
-    if (tok === "stage" && ai + 1 < tokens.length && /^[345]$/.test(tokens[ai + 1])) {
-      if (stF) { badAct = "duplicate stage"; break; }
-      stF = parseInt(tokens[++ai], 10); continue;
-    }
-    if ((tok === "scene" || tok === "type") && ai + 1 < tokens.length) {
-      if (sceneId || ["work", "private", "public", "social", "transit"].indexOf(tokens[ai + 1]) === -1) { badAct = "unknown or duplicate scene type"; break; }
-      sceneId = tokens[++ai]; continue;
-    }
-    if (tok === "place" && ai + 1 < tokens.length) {
-      if (placeId || !ACT_PLACE_ALIASES[tokens[ai + 1]]) { badAct = "unknown or duplicate place"; break; }
-      placeId = ACT_PLACE_ALIASES[tokens[++ai]]; continue;
-    }
-    if (tok === "event" && ai + 1 < tokens.length) {
-      if (eventId) { badAct = "duplicate event"; break; }
-      var evTry = tokens[++ai], evFound = false, av;
-      for (av = 0; av < ACT_EVENTS.length; av++) { if (ACT_EVENTS[av].id === evTry) { eventId = evTry; evFound = true; break; } }
-      if (!evFound) { badAct = "unknown event"; break; }
-      continue;
-    }
-    if (ACT_PLACE_ALIASES[tok] && !placeId) { placeId = ACT_PLACE_ALIASES[tok]; continue; }
-    badAct = "unrecognized //act argument: " + tok; break;
-  }
-  var actMenuText = "";
-  if (!rawAct) {
-    actMenuText = "Which kind of act would you like to start?\n\nSCENE TYPE — //act scene work|private|public|social|transit\n- work: workplace encounter\n- private: private encounter\n- public: public or semi-public encounter\n- social: social occasion\n- transit: in transit\n\nPLACE — //act place office|conference|closet|stairwell|limo|bathroom|hotel|nightclub|alley|racks|elevator|fitting|car\n\nEVENT — //act event deadline|interruption|privacy|arrival|pretext\n- deadline: time pressure\n- interruption: possible interruption\n- privacy: privacy at risk\n- arrival: unexpected arrival\n- pretext: ordinary pretext\n\nSTAGE — //act stage 3|4|5\nSEED — //act seed 4821 (optional; reproduces the same conditions)\n\nYou can combine options in any order, for example: //act scene private place limo event privacy stage 4. Short forms still work: //act limo, //act office, //act nightclub.";
-    cmd = "actmenu"; ackTag = "//act";
-    out = "\n\n[ACT MENU, from the author. Not a scene. Ask which kind of act the player wants and show this list exactly; do not start a scene, invent a STATE, or add an ACK:\n" + actMenuText + "\n]";
-  } else if (!badAct && (tokens.length === 1 && ["scene","type","place","event","stage","seed"].indexOf(tokens[0]) !== -1)) {
-    var menuKey = tokens[0];
-    actMenuText = menuKey === "scene" || menuKey === "type"
-      ? "Choose a scene type: work | private | public | social | transit."
-      : menuKey === "place"
-        ? "Choose a place: office | conference | closet | stairwell | limo | bathroom | hotel | nightclub | alley | racks | elevator | fitting | car."
-        : menuKey === "event"
-          ? "Choose an event: deadline | interruption | privacy | arrival | pretext."
-          : menuKey === "stage"
-            ? "Choose a stage: 3 | 4 | 5."
-            : "Enter a positive integer seed, for example: //act seed 4821.";
-    cmd = "actmenu"; ackTag = "//act";
-    out = "\n\n[ACT MENU, from the author. Not a scene. Show this prompt exactly and wait for the player's choice; do not start a scene, invent a STATE, or add an ACK:\n" + actMenuText + "\n]";
-  }
-  if (cmd === "act") {
-  if (!badAct) {
-    if (!seedSeen) { seedN = 1000 + Math.floor(Math.random() * 9000); }
-    SEED = seedN % 2147483646 || 1;
-    var sceneObj = null, eventObj = null, siA, eiA;
-    for (siA = 0; siA < ACT_SCENES.length; siA++) { if (ACT_SCENES[siA].id === sceneId) { sceneObj = ACT_SCENES[siA]; } }
-    for (eiA = 0; eiA < ACT_EVENTS.length; eiA++) { if (ACT_EVENTS[eiA].id === eventId) { eventObj = ACT_EVENTS[eiA]; } }
-    var act = buildAct({ scene: sceneObj, place: placeId, event: eventObj }, stF);
-    if (act.error) { badAct = act.error; }
-  }
-  if (badAct) {
+  var rawAct = lastMsg.replace(/^\s*\/\/\s*act\s*/i, "").replace(/^\s+|\s+$/g, "");
+  if (rawAct) {
     cmd = "invalid"; unknownCmd = "//act " + rawAct;
-    out = "\n\n[UNKNOWN COMMAND from the author: " + unknownCmd + ". Not a scene and not an action of the technician. Reply with exactly this line and nothing else - no scene, no Victoria, no STATE: [UNKNOWN COMMAND " + unknownCmd + "] Send //help for the list.]";
+    out = "\n\n[UNKNOWN COMMAND from the author: " + unknownCmd + ". //act takes no arguments. Reply with exactly this line and nothing else - no scene, no Victoria, no STATE: [UNKNOWN COMMAND " + unknownCmd + "] Send //help for the list.]";
     ackTag = "";
   } else {
-    ackTag = "//act" + (sceneId ? " scene " + sceneId : "") + (placeId ? " place " + placeId : "") + (eventId ? " event " + eventId : "") + (stF ? " stage " + stF : "") + " seed " + seedN;
-    var actS = parseState(act.line.replace(/\(/g, "[").replace(/\)/g, "]")); if (actS) { CUR_STAGE = parseInt(actS.stage, 10) || CUR_STAGE; CUR_S = actS; }
+    SEED = 0;
+    var act = buildAct();
+    ackTag = "//act";
+    var actS = parseState(act.line.replace(/\(/g, "[").replace(/\)/g, "]"));
+    if (actS) { CUR_STAGE = parseInt(actS.stage, 10) || CUR_STAGE; CUR_S = actS; }
     withRules = true;
-    out += "\nSCENE JUMP, from the author. This message is not an action of the technician. The story moves to this moment for good: the earlier scene is over and never resumes, and every message after this one continues this act. All of the STATE below is already true; how they got here is one sentence at most. " + act.history + " SCENE TYPE: " + act.scene.label + ". " + act.scene.prompt + " EVENT: " + act.event.label + ". " + act.event.prompt + " Around them: " + act.near + "." + (act.cov ? " No sky reaches this place: no daylight and no weather in it." : "") + " Begin in the first second with her: where she is, what she is wearing, who could hear, what she is braced for, her first words, in the voice of her stage. The technician has done nothing yet in this reply: he is at hpos, present and noticed, and that is all - no action, word or touch of his. Nothing on her has been moved or opened yet. The very last line of the reply is this STATE in its wrapper, updated only by what happens in the reply - without it the next reply loses the scene: [//]: # (" + act.line + ")";
-  }
+    out += "\nSCENE JUMP, from the author. This message is not an action of the technician. The story moves to this moment for good: the earlier scene is over and never resumes, and every message after this one continues this act. All of the STATE below is already true; how they got here is one sentence at most. " + act.history + " SCENE TYPE: " + act.scene.label + ". " + act.scene.prompt + " SEASON: " + act.season + ". Around them: " + act.near + "." + (act.cov ? " No sky reaches this place: no daylight and no weather in it." : "") + " Begin in the first second with her: where she is, what she is wearing, who could hear, what she is braced for, her first words, in the voice of her stage. The technician has done nothing yet in this reply: he is at hpos, present and noticed, and that is all - no action, word or touch of his. Nothing on her has been moved or opened yet. The very last line of the reply is this STATE in its wrapper, updated only by what happens in the reply - without it the next reply loses the scene: [//]: # (" + act.line + ")";
   }
 }
 if (cmd === "tasks") {
@@ -1794,7 +1729,7 @@ if (cmd === "act") {
 } else if (!paused) {
   out = block + out;
 }
-if (withRules) { out += "\n\n" + rulesFor(cmd ? null : CUR_S); }
+if (withRules) { out += "\n\n" + rulesFor(cmd === "act" ? CUR_S : cmd ? null : CUR_S); }
 if (cmd === "size") {
   var headW = ["APPLE", "RIVER", "COPPER", "LANTERN"][Math.floor(Math.random() * 4)], tailW = "TAIL" + out.length + SCRIPT_VERSION;
   out = out.replace("Obey silently, never mention it.]", "Obey silently, never mention it.] Size test word one: " + headW + ".") + "\nSize test word two: " + tailW + ".";
