@@ -13,7 +13,7 @@
 // below are organizational only; they do not change runtime behavior.
 // ============================================================================
 
-// LIVING WORLD 2.0.13 - Janitor AI, Advanced Script (ES5)
+// LIVING WORLD 2.0.24 - Janitor AI, Advanced Script (ES5)
 // AUTHOR: ChatGPT (OpenAI), Arousal subsystem rewrite prepared at the repository owner's request.
 // A thin engine: it keeps the clock, the calendar and time skips, where she is and whether he is with her,
 // her clothes and his orders, the open items with their hours, her stage and the hidden STATE line.
@@ -794,10 +794,12 @@ function activeActReplies() {
 function stateDice(S) {
   var d = [], t = [], wk = !/^s/i.test(S.day), stN = parseInt(S.stage, 10) || 0, together = !S.apart, wordsNow = false;
   var ACT_END_RX = /\b(?:stop the act|end the act|we(?:'re| are) done|pull(?:s|ed)? away from (?:her|you)|I pull away(?=\s*[.!?]*$)|step(?:s|ped)? back from (?:her|you)|I step back(?=\s*[.!?]*$)|walk(?:s|ed)? away from (?:her|you)|leave(?:s|d)? her|I stop(?=\s*[.!?]*$)|I let go(?: of (?:her|you))?(?=\s*[.!?]*$)|that's enough|enough for now|finish the scene)\b/i;
-  var ACT_EXPLICIT_RX = /\b(penetrat\w*\s+(?:her|you)(?!\s+(?:defenses|mind|security|career|argument|point))|penetrat\w*\s+(?:vagina|pussy|ass)|fuck(?:s|ed|ing)?\s+(?:her|you|me|him)(?!\s+(?:up|over|off|plan|plans|schedule|career|chances|life|mind))|intercourse|masturbat\w*|handjob|blow ?job|deep ?throat|anal sex|vaginal sex|cunnilingus|rimming|oral sex|use your mouth on (?:her|you|me|him)|go down on (?:her|you)|put it inside (?:her|you)|put your cock|insert\w*\s+(?:your |his |my )?(?:cock|dick|penis|finger|toy)\s+(?:into|in)\s+(?:her|you|pussy|vagina|ass|mouth)|finger\w*\s+(?:her|you)(?:'s)?\s+(?:pussy|vagina|ass|clit)|touch\w* her (pussy|clit|breasts?|nipples?)|rub\w* her (pussy|clit|breasts?|nipples?)|suck\w* (?:my |your |his )?(cock|dick|penis|me|him|it)|lick\w* (?:my |your |his )?(cock|dick|penis)|put (?:my|your|his) cock in (?:her|your) mouth)\b/i;
-   var actWas = /^1$/.test(String(S.act || "0")), actStarted = !actWas && ACT_EXPLICIT_RX.test(lastMsg);
-  var actEnding = actWas && (ACT_END_RX.test(lastMsg) || LEAVE.test(lastMsg)), actNow = actWas && !actEnding;
-  if (actStarted) { actNow = true; }
+  var ACT_EXPLICIT_RX = /\b(penetrat\w*\s+(?:her|you)(?!\s+(?:defenses|mind|security|career|argument|point))|penetrat\w*\s+(?:her|your)\s+(?:vagina|pussy|ass)|fuck(?:s|ed|ing)?\s+(?:her|you|me|him)(?!\s+(?:up|over|off|plan|plans|schedule|career|chances|life|mind))|masturbat\w*|handjob|blow ?job|deep ?throat|cunnilingus|rimming|use your mouth on (?:her|you|me|him)|go down on (?:her|you)|put it inside (?:her|you)|put your cock|insert\w*\s+(?:your |his |my )?(?:cock|dick|penis|finger|toy)\s+(?:into|in)\s+(?:her|you|pussy|vagina|ass|mouth)|finger\w*\s+(?:her|you)(?:'s)?\s+(?:pussy|vagina|ass|clit)|touch\w* her (pussy|clit|breasts?|nipples?)|rub\w* her (pussy|clit|breasts?|nipples?)|suck\w* (?:my |your |his )?(cock|dick|penis|me|him|it)|lick\w* (?:my |your |his )?(cock|dick|penis)|put (?:my|your|his) cock in (?:her|your) mouth)\b/i;
+  var nonActionIntent = /\b(?:i want(?: to)?|i would like(?: to)?|i'd like(?: to)?|i wish|can we|could we|may we|would you|could you|will you|let's|let us)\b[^.!?]{0,80}\b(?:sex|fuck|penetrat\w*|anal|vaginal|oral|blow ?job|suck|blow|touch|kiss|finger|insert|lick|stroke|rub|come|cum|orgasm|climax)\b/i.test(lastMsg);
+  var actionText = lastMsg.replace(/\b(?:i want(?: to)?|i would like(?: to)?|i'd like(?: to)?|i wish|can we|could we|may we|would you|could you|will you|let's|let us)\b[^.!?]{0,80}/ig, "");
+  var actWas = /^1$/.test(String(S.act || "0")), actStarted = !actWas && !nonActionIntent && ACT_EXPLICIT_RX.test(actionText);
+  var actEnding = (actWas || actStarted) && (ACT_END_RX.test(lastMsg) || LEAVE.test(lastMsg));
+  var actNow = (actWas || actStarted) && !actEnding;
   var inAct = actNow, rails = together && /^none/i.test(trim(String(S.f.orders || "none"))) && /^none/i.test(trim(String(S.f.habit || "none")));
   function setApart(v) { S.apart = v; together = !v; inAct = actNow; rails = together && /^none/i.test(trim(String(S.f.orders || "none"))) && /^none/i.test(trim(String(S.f.habit || "none"))); }
   var dIdx = DAYS.indexOf(S.day.toLowerCase().slice(0, 3)), tomorrow = capw(DAYS[(dIdx + 1) % 7]);
@@ -901,7 +903,7 @@ function stateDice(S) {
   // training, by her real level and submission
   var trk, tm, tLv, tKp, pG, pF, r;
   for (trk in TR) {
-    if (stN < 2 || !together || !TR[trk].test(lastMsg)) { continue; }
+    if (stN < 2 || !together || nonActionIntent || !TR[trk].test(lastMsg)) { continue; }
     tm = String(S.training).match(new RegExp(trk + "\\s*(?:level|lvl|stage)?\\s*(\\d)(?:\\s*,?\\s*(\\d)\\s*\\/\\s*3)?", "i"));
     tLv = tm ? parseInt(tm[1], 10) : 0; tKp = tm && tm[2] ? parseInt(tm[2], 10) : 0;
     var lvE = (typeof LEVEL_TEXT === "object" && LEVEL_TEXT) ? LEVEL_TEXT[trk + " level " + Math.min(5, tLv)] : null, lvTx = [];
@@ -1132,14 +1134,14 @@ function stateDice(S) {
   }
   var floorAll = Math.max(flr, typeof kFloor === "number" ? kFloor : 0);
   var arBefore = clampN(S.arousal, 0, 10), arNow = arBefore, trainingText = String(S.training || "");
-  var stimRx = /\b(kiss|kisses|kissed|fondle|fondles|fondled|caress|caresses|caressed|stroke|strokes|stroked|finger|fingers|fingered|penetrat\w*|fuck|fucks|fucked|fucking|intercourse|masturbat\w*|handjob|blow ?job|suck|sucks|sucking|deep ?throat|anal sex|vaginal sex|cunnilingus|rimming|sexting|dirty talk|phone sex|cybersex|orgasm|climax|erotic message|nudes?)\b|\b(touch|touches|touched|rub|rubs|rubbed|press|presses|pressed)\b[^.!?]{0,45}\b(breast|breasts|nipples?|chest|tits|thighs?|pussy|vagina|clit|clitoris|crotch|ass|genitals?)\b|\b(text|message|call|phone|voice|send)\b[^.!?]{0,70}\b(want you|need you|come for me|think about us|touch yourself|take your clothes off|dirty|naked|sex)\b/i;
-  var analStim = /\b(anal|in (your|her) ass|up (your|her) ass|ass ?fuck|butt ?plug|anal plug)\b/i.test(lastMsg);
-  var mouthStim = !analStim && /\b(blow ?job|suck(ing|s)? (me|him|it)|deep ?throat|her mouth on (me|him)|use your mouth on)\b/i.test(lastMsg);
-  var receivingStim = !analStim && !mouthStim && /\b(vaginal|vagina|penetrat\w*|inside (you|her)|fuck(s|ing)? (you|her)|cock (in|inside) (you|her)|make love)\b/i.test(lastMsg);
+  var stimRx = /\b(kiss|kisses|kissed|fondle|fondles|fondled|caress|caresses|caressed|stroke|strokes|stroked|intercourse|masturbat\w*|handjob|blow ?job|deep ?throat|anal sex|vaginal sex|cunnilingus|rimming|sexting|dirty talk|phone sex|cybersex|orgasm|climax|erotic message|nudes?)\b|\b(?:finger|fingers|fingered)\s+(?:her|your)(?:'s)?\s+(?:pussy|vagina|ass|clit)\b|\binsert\w*\s+(?:my|your|his)\s+(?:cock|dick|penis|finger|toy)\s+(?:into|in)\s+(?:her|your)\s+(?:pussy|vagina|ass|mouth)\b|\bpenetrat\w*\s+(?:her|your)\s+(?:pussy|vagina|ass)\b|\bfuck(?:s|ed|ing)?\s+(?:her|you)(?:\s+(?:in\s+the\s+)?ass)?\b|\b(?:she\s+)?suck(?:s|ed|ing)?\s+(?:my|your|his)\s+(?:cock|dick|penis)\b|\b(?:touch|touches|touched|rub|rubs|rubbed|press|presses|pressed|lick|licks|licked)\b[^.!?]{0,45}\b(breast|breasts|nipples?|chest|tits|thighs?|pussy|vagina|clit|clitoris|crotch|ass|genitals?)\b|\b(text|message|call|phone|voice|send)\b[^.!?]{0,70}\b(want you|need you|come for me|think about us|touch yourself|take your clothes off|dirty|naked|sex)\b/i;
+  var analStim = TR.anal.test(lastMsg);
+  var mouthStim = !analStim && TR.mouth.test(lastMsg);
+  var receivingStim = !analStim && !mouthStim && TR.receiving.test(lastMsg);
   var stimKind = analStim ? "anal" : mouthStim ? "mouth" : receivingStim ? "receiving" : "general";
   var userOrgasmIntent = /\b(can i|may i|could i|should i|is it okay if i|let me|i want to|i would like to|i'd like to)\b[^.!?]{0,55}\b(come|cum|finish|orgasm|climax)\b/i.test(lastMsg);
    var userOrgasmDeclared = /\b(i (came|come|cum|finished|finish|orgasmed|orgasm|climaxed|climax)|i'm (coming|cumming)|i am (coming|cumming)|i just (came|finished))\b/i.test(lastMsg);
-   var isStim = !userOrgasmIntent && !userOrgasmDeclared && (stimRx.test(lastMsg) || kIn.length > 0);
+   var isStim = !nonActionIntent && !userOrgasmIntent && !userOrgasmDeclared && (stimRx.test(lastMsg) || kIn.length > 0);
   var painNow = /\b(pain|painful|hurt|hurts|hurting|bruise|bruises|bruised|slap|slapped|slaps|spank|spanked|spanks|bite|bites|biting|pinch|pinches|pinched|twist|twists|twisted|clamp|clamps|clamped|tear|tearing|force|forced)\b/i.test(lastMsg) &&
      !/\bspanking\b/i.test(String(S.kinks || ""));
    var skillMatch = trainingText.match(new RegExp("\\b" + stimKind + "\\s*(?:level\\s*)?(\\d)", "i"));
@@ -1412,11 +1414,11 @@ function weekdayPlace() {
 }
 // [5B] Message classification and command-trigger patterns.
 var TR = {
-  mouth: /\b(suck|sucks|sucking|blow ?job|blow me|use your mouth|with your mouth|in your mouth|deep ?throat)\b|\u043e\u0442\u0441\u043e\u0441|\u043c\u0438\u043d\u0435\u0442/i,
-  receiving: /\b(vaginal|vagina|penetrat\w*|inside (you|her)|fuck(s|ing)? (you|her)|cock (in|inside) (you|her)|make love)\b|\u0432\u043e\u043b\u0430\u0433\u0430\u043b\u0438\u0449|\u0432\u043e\u043b\u0430\u0433\u0430\u043b\u0438\u0449\u0435/i,
-  anal: /\banal(ly)?\b|\b(in|up) (the|your|her) ass\b|\bfuck (your|her) ass\b|\bass ?fuck|\bbutt ?plug|\banal plug|\u0430\u043d\u0430\u043b(\u044c\u043d|\s|[.,!?]|$)|\u0432 \u043f\u043e\u043f/i
+  anal: /\b(?:anal\s+penetration|penetrat\w*\s+(?:her|your)\s+ass|fuck(?:s|ed|ing)?\s+(?:her|your)\s+ass|fuck(?:s|ed|ing)?\s+(?:her|your)\s+in\s+the\s+ass|insert\w*\s+(?:my|your|his)\s+(?:cock|dick|penis|finger|toy)\s+(?:into|in)\s+(?:her|your)\s+ass|finger\w*\s+(?:her|your)(?:'s)?\s+ass|ass ?fuck|butt ?plug|anal plug|anal sex)\b|\u0430\u043d\u0430\u043b(\u044c\u043d|\s|[.,!?]|$)|\u0432 \u043f\u043e\u043f/i,
+  mouth: /\b(?:she\s+)?suck(?:s|ed|ing)?\s+(?:my|your|his)\s+(?:cock|dick|penis)|\b(?:make|tell|ask|order|have)\s+her\s+to\s+(?:suck|deep ?throat)|\b(?:ask|tell|order)\s+her\s+for\s+(?:a\s+)?blow ?job|\b(?:blow ?job|deep ?throat)\b|\buse your mouth on (?:me|him)|\bher mouth on (?:me|him)|\u043e\u0442\u0441\u043e\u0441|\u043c\u0438\u043d\u0435\u0442/i,
+  receiving: /\b(?:penetrat\w*\s+(?:her|you)(?!\s+(?:ass|defenses|mind|security|career|argument|point))|fuck(?:s|ed|ing)?\s+(?:her|you)(?!\s+(?:ass|up|over|off|plan|plans|schedule|career|chances|life|mind))|insert\w*\s+(?:my|your|his)\s+(?:cock|dick|penis)\s+(?:into|in)\s+(?:her|your)\s+(?:pussy|vagina)|finger\w*\s+(?:her|your)(?:'s)?\s+(?:pussy|vagina)|inside (?:you|her)|cock (?:in|inside) (?:you|her)|make love|cunnilingus|go down on (?:her|you))\b|\u0432\u043e\u043b\u0430\u0433\u0430\u043b\u0438\u0449\u0435/i
 };
-var LEAVE = /\bI\s+(?:leave(?=\s*(?:[.!?,;]|$|["']))|leave\s+(?:now|here|her|her alone|the (?:room|office|building|tower|floor|elevator|lift|car|limo|hotel|suite))|exit(?: the (?:room|office|building|tower|floor))?|walk (?:away|off|out)(?: of (?:the )?(?:room|office|building|tower|floor))?|step out(?: of (?:the )?(?:room|office|building|tower|floor))?|go out(?: of (?:the )?(?:room|office|building|tower|floor))?|go back (?:down|to)|head (?:back|down|out|home)|go (?:down|home)|am leaving)\b|\bI'm leaving\b|\u0443\u0445\u043e\u0436\u0443|\u0432\u044b\u0445\u043e\u0436\u0443/i;
+var LEAVE = /\bI\s+(?:leave(?=\s*(?:[.!?,;]|$|["']))|leave\s+(?:now|here|her|her alone|the (?:room|office|building|tower|floor|elevator|lift|car|limo|hotel|suite))|exit(?: the (?:room|office|building|tower|floor))?|walk (?:away|off|out)(?: of (?:the )?(?:room|office|building|tower|floor))?|step out(?: of (?:the )?(?:room|office|building|tower|floor))?|go out(?: of (?:the )?(?:room|office|building|tower|floor))?|go back (?:down|to)|head (?:back|down|out|home)|go (?:down|home)|am leaving)\b|\b(?:leave|walk out|step out|go out)\s+(?:of\s+)?(?:the\s+)?(?:room|office|building|tower|floor|elevator|lift|car|limo|hotel|suite)\b|\bI'm leaving\b|\u0443\u0445\u043e\u0436\u0443|\u0432\u044b\u0445\u043e\u0436\u0443/i;
 var TOWER = /sub-level|server|rack|corridor|elevator|lobby|floor|ticket|tower|\b91\b|\b89\b/i;
 
 // ---------------------------------------------------------------------------
@@ -1775,4 +1777,4 @@ var _marks = ["\n\n[ENGINE BLOCK]", "\n\n[WORLD ENGINE", "\n\n[PAUSED BY THE AUT
 for (_mi = 0; _mi < _marks.length; _mi++) { _ix = _baseSc.indexOf(_marks[_mi]); if (_ix !== -1 && (_cut === -1 || _ix < _cut)) { _cut = _ix; } }
 if (_cut !== -1) { _baseSc = _baseSc.slice(0, _cut); }
 context.character.scenario = _baseSc + "\n\n[ENGINE BLOCK]\n[ENGINE MEMORY " + memNew + " - bookkeeping, ignore it]" + out;
-// END OF SCRIPT 2.0.19
+// END OF SCRIPT 2.0.24
