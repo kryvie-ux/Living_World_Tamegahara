@@ -1105,7 +1105,7 @@ function stateDice(S) {
       if (new RegExp(kk, "i").test(actS)) {
         kc = kk === "nipples" ? ((String(S.done).match(/nipples?\s*x\s*(\d+)/i) || [0, "1"])[1] | 0) : ((actS.match(new RegExp(kk + "\\s*(\\d+)", "i")) || [0, "1"])[1] | 0);
         ks = kinkStrength(kc); kIn.push(kk + " " + ks); if (kk !== "nipples") { kCnt.push(kk + " " + (kc + 1)); }
-      } else if (new RegExp(kk, "i").test(latS)) { ks = 1; kIn.push(kk + " 1, pre-existing preference"); }
+      } else if (new RegExp(kk, "i").test(latS)) { if (stN === 1) { quietK = quietK || kk; } ks = 1; kIn.push(kk + " 1, pre-existing preference"); }
       else { continue; }
       if (ks > kFloor) { kFloor = ks; }
     }
@@ -1240,7 +1240,7 @@ function stateDice(S) {
   F.training = String(F.training).replace(/\b(general|mouth|receiving|anal)\s*(?:level|lvl|stage)?\s*(\d)\s*,?\s*(?:progress\s*)?(\d)\s*\/\s*3/ig, function (z, k, l, p) { var lv = parseInt(l, 10), pr = parseInt(p, 10); while (pr >= 3 && lv < 5) { lv++; pr -= 3; } if (lv >= 5) { lv = 5; pr = 0; } if (lv !== parseInt(l, 10)) { trUp.push(k + " level " + lv); } return k.toLowerCase() + " level " + lv + " " + pr + "/3"; });
   if (trUp.length) { t.push("TRAINING LEVEL: progress reached 3/3, so the level rises and progress goes back to 0 - " + trUp.join(", ") + ". Write it so in training; from now on she can do exactly what this level allows."); }
   if (rinSaw) { F.rin = "saw d" + dnNow + " - " + rinSaw.replace(/^Rin Takahara /, "").split(/,| - /)[0]; }
-  F.tension = tFin + "/10"; F.arousal = String(arNow); F.act = (actNow || actStarted) ? "1" : "0"; F.orgasms = String(orgCount); F.stim = isStim ? stimKind : "none"; if (!inAct || actStarted) { F.intr = "0"; } F.kinks = kinksS; F.daynum = String(dnNow);
+  if (quietK && together) { F.submission = String(Math.min(2, (parseInt(S.f.submission, 10) || 0) + 1)); t.push("KINK, QUIET: " + quietK + " is in play - her body stays still, but she gives way a little faster, and does not know why."); } F.tension = tFin + "/10"; F.arousal = String(arNow); F.act = (actNow || actStarted) ? "1" : "0"; F.orgasms = String(orgCount); F.stim = isStim ? stimKind : "none"; if (!inAct || actStarted) { F.intr = "0"; } F.kinks = kinksS; F.daynum = String(dnNow);
   if (leavesNow) { F.hpos = "-"; }
   if (together && !leavesNow) { F.away = "0"; }
   var ordPrev = ordList(S.f.orders), habL = ordList(/^none yet/i.test(String(F.habit || "")) ? "none" : F.habit), ordNew = [], ordDone = [], ordKeep = [], oq, oNow = (stN >= 1 || wordsNow) ? ordGiven(lastMsg) : [];
