@@ -1630,12 +1630,12 @@ if (isCmd && !cmd) {
   cmdNote = "This is an author command, not roleplay. Reply with exactly: Команда не распознана";
 }
 var ackTag = cmd ? "//" + cmd : "";
-var cmdTail = lastMsg.replace(/^\\s*\\/\\/\\s*[a-z]+\\b/i, "").replace(/^\\s+|\\s+$/g, "");
+var cmdTail = lastMsg.replace(/^\s*\/\/\s*[a-z]+\b/i, "").replace(/^\s+|\s+$/g, "");
 var validTail = cmd === "chapter" ? /^(day|more)?$/i.test(cmdTail) : cmd === "chronicle" ? /^(compress)?$/i.test(cmdTail) : cmd === "act" ? !cmdTail : !cmdTail;
 if (cmd && cmdTail && !validTail) {
   cmd = "invalid";
   ackTag = "";
-  out = "\\n\\n[AUTHOR COMMAND. Reply with exactly this text and nothing else: Команда не распознана]";
+  out = "\n\n[AUTHOR COMMAND. Reply with exactly this text and nothing else: Команда не распознана]";
   cmdNote = "This is an author command, not roleplay. Reply with exactly: Команда не распознана";
 }
 if (cmd === "act") {
@@ -1709,7 +1709,7 @@ if (cmd === "act") {
   out = block;
 } else if (cmd) {
   cmdNote = "AUTHOR COMMAND " + ackTag + ". The message beginning with // is a command, not roleplay. The first line is exactly: [ACK " + ackTag + "] - then only what the command asks for, nothing else.";
-  if (cmd === "probe") { cmdNote = "AUTHOR COMMAND //probe. " + out.replace(/^\\s+\\[|\\]$/g, ""); }
+  if (cmd === "probe") { cmdNote = "AUTHOR COMMAND //probe. " + out.replace(/^\s+\[|\]$/g, ""); }
   if (cmd === "invalid") { cmdNote = "This is an author command, not roleplay. Reply with exactly: Команда не распознана"; }
   if (cmd === "tasks") { cmdNote = "AUTHOR COMMAND //tasks. Not a scene. Reply with exactly the lines the notes give - the task list, then an empty line, then the STATE line in [//]: # (...), which belongs to the reply - no [ACK] line, nothing else."; }
 } else if (!paused) {
