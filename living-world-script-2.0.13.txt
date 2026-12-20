@@ -13,7 +13,7 @@
 // below are organizational only; they do not change runtime behavior.
 // ============================================================================
 
-// LIVING WORLD 2.0.33 - Janitor AI, Advanced Script (ES5)
+// LIVING WORLD 2.0.34 - Janitor AI, Advanced Script (ES5)
 // AUTHOR: ChatGPT (OpenAI), Arousal subsystem rewrite prepared at the repository owner's request.
 // A thin engine: it keeps the clock, the calendar and time skips, where she is and whether he is with her,
 // her clothes and his orders, the open items with their hours, her stage and the hidden STATE line.
@@ -24,7 +24,7 @@
 // 1. RUNTIME CONFIGURATION
 // Versioning, deterministic/random rolls, and global calendar constants.
 // ---------------------------------------------------------------------------
-var SCRIPT_VERSION = "2.0.33";
+var SCRIPT_VERSION = "2.0.34";
 
 // Training-level narrative reference. Used by stateDice when a matching track is active.
 // Describes expression only; progression and level changes are handled elsewhere.
@@ -183,7 +183,7 @@ var COMPANY = [
 // 2. INPUT RECOGNITION AND WORLD INTERPRETATION
 // ---------------------------------------------------------------------------
 // [2A] Arrival, time-skip, summons, and continuation detection.
-var ARRIVE = /\b(walk|step|come|go|went|came|get|head|return|arrive|enter|knock|show up|ride|take the elevator)[a-z]*\b.{0,40}\b(her (office|door|desk|floor)|the office|to her|see her|on her door|91|91st)\b|\bnext (day|morning)\b.{0,60}\b(her|office|91)\b|\btomorrow\b.{0,60}\b(her|office|91)\b|\u0437\u0430\u0445\u043e\u0436\u0443|\u0432\u0445\u043e\u0436\u0443|\u043f\u0440\u0438\u0445\u043e\u0436\u0443|\u043f\u043e\u0434\u043d\u0438\u043c\u0430\u044e\u0441\u044c|\u0432\u043e\u0437\u0432\u0440\u0430\u0449\u0430\u044e\u0441\u044c|\u0441\u0442\u0443\u0447\u0443|\u043d\u0430 \u0441\u043b\u0435\u0434\u0443\u044e\u0449/i;
+var ARRIVE = /\b(walk|step|come|go|went|came|get|head|return|arrive|enter|knock|show up|ride|take the elevator)[a-z]*\b.{0,40}\b(her (office|door|desk|floor)|the office|to her|see her|on her door|91|91st)\b|\b(?:i am|i'm)\s+(?:at|inside|in)\s+(?:her|victoria'?s)\s+(?:office|desk|room)\b|\b(?:i am|i'm)\s+with\s+(?:her|victoria)\b|\bnext (day|morning)\b.{0,60}\b(her|office|91)\b|\btomorrow\b.{0,60}\b(her|office|91)\b|\u0437\u0430\u0445\u043e\u0436\u0443|\u0432\u0445\u043e\u0436\u0443|\u043f\u0440\u0438\u0445\u043e\u0436\u0443|\u043f\u043e\u0434\u043d\u0438\u043c\u0430\u044e\u0441\u044c|\u0432\u043e\u0437\u0432\u0440\u0430\u0449\u0430\u044e\u0441\u044c|\u0441\u0442\u0443\u0447\u0443|\u043d\u0430 \u0441\u043b\u0435\u0434\u0443\u044e\u0449/i;
 var DAYPASS = /\b(day (is )?(over|passed|ends|ended|done)|the day went|skip (to|ahead)|time skip|morning comes|evening comes|night falls|next day|next morning)\b|\u0434\u0435\u043d\u044c \u043f\u0440\u043e\u0448\u0435\u043b|\u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0438\u0439 \u0434\u0435\u043d\u044c|\u043d\u043e\u0432\u044b\u0439 \u0434\u0435\u043d\u044c|\u0443\u0442\u0440\u043e \u043d\u0430\u0441\u0442\u0430\u043b\u043e/i;
 var SUMMON = /\b(come (to me|to my|down|up|here)|meet me|be (there|in|at)|join me)\b|\u043f\u0440\u0438\u0445\u043e\u0434\u0438|\u0441\u043f\u0443\u0441\u043a\u0430\u0439\u0441\u044f|\u043f\u043e\u0434\u043d\u0438\u043c\u0430\u0439\u0441\u044f|\u0436\u0434\u0443 (\u0442\u0435\u0431\u044f|\u0432)|\u0432\u0441\u0442\u0440\u0435\u0442\u044c/i;
 var REPLY_TO_SUMMON = [
@@ -796,8 +796,9 @@ function stateDice(S) {
   var ACT_END_RX = /\b(?:stop the act|end the act|we(?:'re| are) done|pull(?:s|ed)? away from (?:her|you)|I pull away(?=\s*[.!?]*$)|step(?:s|ped)? back from (?:her|you)|I step back(?=\s*[.!?]*$)|walk(?:s|ed)? away from (?:her|you)|leave(?:s|d)? her|I stop(?:(?:\s+(?:fucking|penetrating|touching|rubbing|stroking|fingering|sucking|licking|masturbating)\b)(?:\s+(?:her|you|me|him|my|your|his)(?:'s)?(?:\s+(?:pussy|vagina|ass|cock|dick|penis|breasts?|nipples?|clit))?)?)?(?=\s*[.!?]*$)|I let go(?: of (?:her|you))?(?=\s*[.!?]*$)|that's enough|enough for now|finish the scene)\b/i;
   var ACT_EXPLICIT_RX = /\b(penetrat\w*\s+(?:her|you)(?!\s+(?:defenses|mind|security|career|argument|point))|penetrat\w*\s+(?:her|your)\s+(?:vagina|pussy|ass)|fuck(?:s|ed|ing)?\s+(?:her|you|me|him)(?!\s+(?:up|over|off|plan|plans|schedule|career|chances|life|mind))|masturbat\w*|handjob|blow ?job|deep ?throat|cunnilingus|rimming|use your mouth on (?:her|you|me|him)|go down on (?:her|you)|put it inside (?:her|you)|put your cock|insert\w*\s+(?:your |his |my )?(?:cock|dick|penis|finger|toy)\s+(?:into|in)\s+(?:her|you|pussy|vagina|ass|mouth)|finger\w*\s+(?:her|you)(?:'s)?\s+(?:pussy|vagina|ass|clit)|touch\w* her (pussy|clit|breasts?|nipples?)|rub\w* her (pussy|clit|breasts?|nipples?)|suck\w* (?:my |your |his )?(cock|dick|penis|me|him|it)|lick\w* (?:my |your |his )?(cock|dick|penis)|put (?:my|your|his) cock in (?:her|your) mouth|(?:make|have) her take (?:my|your|his) (?:cock|dick|penis) in (?:her|your) mouth|eat (?:her|you) out|use my mouth on (?:her|you)|lick\w* (?:her|your)(?:'s)? (?:pussy|vagina|clit))\b/i;
   var actionText = ACTION_AFTER_INTENT_RX.test(lastMsg) ? lastMsg.replace(/^.*?(?:[,.!?;]|\b(?:then|and then|and|but|so)\b)\s*/i, "") : lastMsg.replace(INTENT_PREFIX_RX, "");
-  var actWas = /^1$/.test(String(S.act || "0")), actStarted = !actWas && !nonActionIntent && !actEndOnly && ACT_EXPLICIT_RX.test(actionText);
-  var actEnding = (actWas || actStarted) && (ACT_END_RX.test(lastMsg) || leaveNow);
+  var actWas = /^1$/.test(String(S.act || "0")), actAttempted = !actWas && !nonActionIntent && !actEndOnly && ACT_EXPLICIT_RX.test(actionText), actStarted = actAttempted && together;
+  if (actAttempted && !together) { t.push("HE IS NOT WITH HER AT THE START OF THIS TURN: do not treat physical contact as already happening. If he arrives now, resolve the arrival first; physical contact can begin only in a later turn once STATE says together."); }
+  var actEnding = (actWas || actStarted) && (ACT_END_RX.test(lastMsg) || leaveNow || !together);
   var actNow = (actWas || actStarted) && !actEnding;
   var inAct = actNow, rails = together && /^none/i.test(trim(String(S.f.orders || "none"))) && /^none/i.test(trim(String(S.f.habit || "none")));
   function setApart(v) { S.apart = v; together = !v; inAct = actNow; rails = together && /^none/i.test(trim(String(S.f.orders || "none"))) && /^none/i.test(trim(String(S.f.habit || "none"))); }
@@ -1787,4 +1788,4 @@ var _marks = ["\n\n[ENGINE BLOCK]", "\n\n[WORLD ENGINE", "\n\n[PAUSED BY THE AUT
 for (_mi = 0; _mi < _marks.length; _mi++) { _ix = _baseSc.indexOf(_marks[_mi]); if (_ix !== -1 && (_cut === -1 || _ix < _cut)) { _cut = _ix; } }
 if (_cut !== -1) { _baseSc = _baseSc.slice(0, _cut); }
 context.character.scenario = _baseSc + "\n\n[ENGINE BLOCK]\n[ENGINE MEMORY " + memNew + " - bookkeeping, ignore it]" + out;
-// END OF SCRIPT 2.0.33
+// END OF SCRIPT 2.0.34
