@@ -720,7 +720,10 @@ function stateDice(S) {
   var ACT_START_RX = /\b(fondle|fondles|fondled|caress|caresses|caressed|stroke|strokes|stroked|finger|fingers|fingered|penetrat\w*|fuck|fucks|fucked|fucking|intercourse|masturbat\w*|handjob|blow ?job|blow(?:s|ing)? (?:me|him|my (?:cock|dick|penis)|his (?:cock|dick|penis))|suck|sucks|sucking|deep ?throat|anal sex|vaginal sex|oral sex|cunnilingus|rimming|sexting|dirty talk|phone sex|cybersex|erotic message|have sex with (?:you|her)|thrust (?:into|inside) (?:you|her)|slide (?:into|inside) (?:you|her)|put (?:my|his|your) (?:cock|dick|penis) in (?:her|your) mouth)\b|\b(touch|touches|touched|rub|rubs|rubbed|press|presses|pressed)\b[^.!?]{0,45}\b(breast|breasts|nipples?|chest|tits|thighs?|pussy|vagina|clit|clitoris|crotch|ass|genitals?)\b/i;
   var ACT_END_RX = /\b(stop the act|end the act|we(?:'re| are) done|pull(?:s|ed)? away|step(?:s|ped)? back|walk(?:s|ed)? away|leave(?:s|d)? her|i stop|i let go|that's enough|enough for now|finish the scene)\b/i;
   var actEventText = lastMsg;
-  var actWas = /^1$/.test(String(S.act || "0")), actStarted = !actWas && ACT_START_RX.test(lastMsg);
+  var actWas = /^1$/.test(String(S.act || "0"));
+  var ACT_REQUEST_ONLY_RX = /\b(can you|will you|would you|could you|please|i want (?:her|you) to|i want to|i ask (?:her|you) to|i ask for|i tell (?:her|you) to|i am going to|i\x27m going to|i am about to|i\x27m about to)\b[^.!?]{0,80}\b(suck|blow|oral|fuck|penetrat\w*|anal|vaginal|sex|finger|masturbat\w*)\b/i;
+  var actRequestOnly = ACT_REQUEST_ONLY_RX.test(lastMsg) && !/\b(she (?:does|starts|begins|sucks|blows|takes|obeys)|and she (?:does|starts|begins|sucks|blows))\b/i.test(lastMsg);
+  var actStarted = !actWas && ACT_START_RX.test(lastMsg) && !actRequestOnly;
   var USER_ORGASM_INTENT_RX = /\b(can i|may i|let me|i want to|i need to|i am about to|i\x27m about to|i am going to|i\x27m going to|am i allowed to|could i)\b[^.!?]{0,45}\b(come|cum|finish|orgasm|climax)\b|\b(я хочу|можно ли)\b[^.!?]{0,35}\b(кончить|кончу|кончать)\b/i;
   var USER_ORGASM_PERMISSION_RX = /^\s*(can i|may i|можно|можно ли)\s*[?.!]*$/i;
   var USER_ORGASM_RX = /\b(i (?:just )?(?:came|have come|cum|finished|finish|orgasmed|orgasm|climaxed|climax)|i\x27ve (?:come|finished)|i have (?:come|finished))\b|\bя (?:кончил|кончаю|закончил)\b/i;
@@ -1125,7 +1128,7 @@ function stateDice(S) {
   var mouthStim = !analStim && /\b(blow ?job|blow(?:s|ing)? (?:me|him|my (?:cock|dick|penis)|his (?:cock|dick|penis)|your (?:cock|dick|penis))|suck(?:ing|s)? (?:me|him|it|my (?:cock|dick|penis)|his (?:cock|dick|penis)|your (?:cock|dick|penis)|the (?:cock|dick|penis))|lick(?:s|ing)? (?:my|his|your) (?:cock|dick|penis)|go(?:es|ing)? down on (?:me|him|my (?:cock|dick|penis)|his (?:cock|dick|penis))|deep ?throat|her mouth on (?:me|him)|use your mouth on|oral sex|give (?:me )?(?:oral|a blow ?job)|put (?:my|his|your) (?:cock|dick|penis) in (?:her|your) mouth|her (?:mouth|lips) (?:on|around) (?:my|his|your) (?:cock|dick|penis))\b/i.test(lastMsg);
   var receivingStim = !analStim && !mouthStim && /\b(vaginal|vagina|penetrat\w*|inside (you|her)|fuck(s|ing)? (you|her)|cock (in|inside) (you|her)|make love|have sex with (you|her)|thrust (into|inside) (you|her)|slide (into|inside) (you|her)|insert (?:my|his|your) (?:cock|dick|penis) into (?:you|her))\b/i.test(lastMsg);
   var stimKind = analStim ? "anal" : mouthStim ? "mouth" : receivingStim ? "receiving" : "general";
-  var isStim = !userOrgasmNow && !userOrgasmIntent && (stimRx.test(lastMsg) || mouthStim || receivingStim || analStim || kIn.length > 0);
+  var isStim = !actRequestOnly && !userOrgasmNow && !userOrgasmIntent && (stimRx.test(lastMsg) || mouthStim || receivingStim || analStim || kIn.length > 0);
   var painNow = /\b(pain|painful|hurt|hurts|hurting|bruise|bruises|bruised|slap|slapped|slaps|spank|spanked|spanks|bite|bites|biting|pinch|pinches|pinched|twist|twists|twisted|clamp|clamps|clamped|tear|tearing|force|forced)\b/i.test(lastMsg) &&
     !/\bspanking\b/i.test(String(S.kinks || "") + " " + String(S.f.latent || ""));
   var skillMatch = trainingText.match(new RegExp("\\b" + stimKind + "\\s*(?:level\\s*)?(\\d)", "i"));
@@ -1161,7 +1164,8 @@ function stateDice(S) {
     actNow = false; inAct = false;
     t.push("ACT ENDS: close the sexual activity now. She had " + orgCount + " orgasm(s) during this act; " + (orgCount > 0 ? "set arousal to 0 before applying the floor." : "increase arousal by 1 because she did not reach orgasm.") + " Keep the completed act's orgasm count in STATE; the next act starts it at 0.");
   }
-  if (actStarted) { t.push("ACT STARTS: set act 1 and orgasms 0. This flag is independent of arousal and remains 1 until an explicit end or a time skip."); }
+  if (actRequestOnly) { t.push("SEXUAL ACTION REQUEST, NOT ACTION: the user asked, requested or expressed an intention. Do not treat the requested act as already happening, do not add Arousal for an action that has not occurred, and do not set act=1 unless Victoria actually begins the act in this reply. Apply relationship stage and the relevant skill gate; if she cannot perform it at her current skill, she refuses."); }
+  if (actStarted) { t.push("ACT STARTS: the user initiated an explicit action. Set act 1 and orgasms 0 only if Victoria actually begins the act in this reply. If she refuses or does not begin, keep act 0. This flag is independent of arousal and remains 1 until an explicit end or a time skip."); }
   if (userOrgasmIntent) { t.push("USER ORGASM REQUEST/INTENT: he has asked or expressed a wish, not reported an event. Do not write an orgasm for him or treat it as completed. Victoria answers whether he may finish according to relationship stage, current boundaries and contraception. If the underlying request also asks her to perform an action, apply that action's skill gate separately. A bare 'Can I?' or 'можно?' during an active act is a permission question, not an orgasm. The scene continues after her answer."); }
   if (userOrgasmNow) { t.push("USER ORGASM ALREADY HAPPENED: the user explicitly narrated his own orgasm. Accept only that event as fact; Victoria reacts to it, then STOP the response immediately. Do not add any further action or words for him, and do not continue the scene past the event."); }
   
@@ -1235,7 +1239,7 @@ function stateDice(S) {
   F.training = String(F.training).replace(/\b(general|mouth|receiving|anal)\s*(?:level|lvl|stage)?\s*(\d)\s*,?\s*(?:progress\s*)?(\d)\s*\/\s*3/ig, function (z, k, l, p) { var lv = parseInt(l, 10), pr = parseInt(p, 10); while (pr >= 3 && lv < 5) { lv++; pr -= 3; } if (lv >= 5) { lv = 5; pr = 0; } if (lv !== parseInt(l, 10)) { trUp.push(k + " level " + lv); } return k.toLowerCase() + " level " + lv + " " + pr + "/3"; });
   if (trUp.length) { t.push("TRAINING LEVEL: progress reached 3/3, so the level rises and progress goes back to 0 - " + trUp.join(", ") + ". Write it so in training; from now on she can do exactly what this level allows."); }
   if (rinSaw) { F.rin = "saw d" + dnNow + " - " + rinSaw.replace(/^Rin Takahara /, "").split(/,| - /)[0]; }
-  F.tension = tFin + "/10"; F.arousal = String(arNow); F.act = actNow ? "1" : "0"; F.orgasms = String(orgCount); F.stim = isStim ? stimKind : "none"; if (!inAct || actStarted) { F.intr = "0"; } F.kinks = kinksS; F.daynum = String(dnNow);
+  F.tension = tFin + "/10"; F.arousal = String(arNow); F.act = (actNow || actStarted) ? "1" : "0"; F.orgasms = String(orgCount); F.stim = isStim ? stimKind : "none"; if (!inAct || actStarted) { F.intr = "0"; } F.kinks = kinksS; F.daynum = String(dnNow);
   if (leavesNow) { F.hpos = "-"; }
   if (together && !leavesNow) { F.away = "0"; }
   var ordPrev = ordList(S.f.orders), habL = ordList(/^none yet/i.test(String(F.habit || "")) ? "none" : F.habit), ordNew = [], ordDone = [], ordKeep = [], oq, oNow = (stN >= 1 || wordsNow) ? ordGiven(lastMsg) : [];
