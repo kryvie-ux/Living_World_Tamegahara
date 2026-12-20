@@ -739,12 +739,12 @@ function stateDice(S) {
   if (missF.length) { t.push("STATE REPAIR: your last STATE has no " + missF.join(", ") + " - write " + (missF.length > 1 ? "them" : "it") + " again in this reply, true to the story" + (missF.indexOf("room") !== -1 ? " (room: door open or closed, partition clear or tinted)" : "") + "."); }
   var opItems = String(S.f.open || "").split(";"), takeIt = null, takeAbs = null, crossDay = false, sameDayTake = 0;
   var reqStateNow = String(S.f.requests || "none");
-  var userOrdersItem = /\b(i\s+(?:order|buy|purchase|pick up|get)(?:ed|s|ing)?\b[^.!?]{0,50}\b(online|condoms?|pill|contraception|medicine|pharmacy|item|it|them)\b|i\s+(?:order|buy|purchase)\s+(?:it|them|that|those)\s+online|i\s+(?:order|buy|purchase)\s+online)\b/i.test(lastMsg);
-  var userRefusesRequest = /\b(i (?:won't|will not|can't|cannot|refuse)|no,? i (?:won't|will not|can't|cannot))\b/i.test(lastMsg);
+  var userOrdersItem = /\b(i\s+(?:ordered|order|orders|ordering|buy|buys|buying|bought|purchased|purchase|purchasing|picked up|pick up|get|got|getting)\b[^.!?]{0,50}\b(online|condoms?|pill|contraception|medicine|pharmacy|item|it|them|that|those)\b|i\s+(?:order|buy|purchase|bought)\s+(?:it|them|that|those)\s+online|i\s+(?:order|buy|purchase|bought)\s+online)\b/i.test(lastMsg);
+  var userRefusesRequest = /^\s*(?:no|nope|not now)\s*[.!?]*$/i.test(lastMsg) || /\b(i (?:won't|will not|can't|cannot|refuse)|no,? i (?:won't|will not|can't|cannot))\b/i.test(lastMsg);
   if (userOrdersItem) {
     t.push("USER PURCHASE: he explicitly ordered/bought the item. It appears immediately in his pocket, ready to hand over; no delivery, payment, financial record or waiting time. Add the item and quantity to pocket in STATE. Do not add it to Victoria purchases or Dave-visible records.");
   }
-  var userHandsItem = /\b(i (?:give|hand|pass|put) (?:her|it|them|the box|the condoms|the pill)|i hand (?:her|it|them))\b/i.test(lastMsg);
+  var userHandsItem = /\b(i (?:give|gave|hand|handed|pass|passed|put) (?:her|it|them|the box|the condoms|the pill)|i (?:hand|handed|pass|passed) (?:her|it|them))\b/i.test(lastMsg);
   if (userHandsItem && !/^none/i.test(String(S.f.pocket || "none"))) {
     t.push("USER HANDS OVER ITEM: remove the handed-over item from pocket in STATE. If it is condoms, add the quantity to contraception as stock with Victoria; if it is an emergency pill, set pill available. It is now in her possession, not his pocket.");
   }
