@@ -21,6 +21,20 @@ var LEVEL_TEXT = {
 };
 // ===== END: EDIT ONLY HERE =====
 
+// ============================================================================
+// FILE MAP
+// 1. Runtime configuration and world data
+// 2. Recognition patterns and narrative reference data
+// 3. STATE parsing, normalization, and task bookkeeping
+// 4. Turn mechanics and event/dice resolution
+// 5. Prompt fragments and rule selection
+// 6. Per-turn input, command dispatch, and prompt assembly
+//
+// Keep executable blocks in their current order: data initialization and
+// stateful turn processing have sequencing dependencies. Section boundaries
+// below are organizational only; they do not change runtime behavior.
+// ============================================================================
+
 // LIVING WORLD 2.0.13 - Janitor AI, Advanced Script (ES5)
 // AUTHOR: ChatGPT (OpenAI), Arousal subsystem rewrite prepared at the repository owner's request.
 // A thin engine: it keeps the clock, the calendar and time skips, where she is and whether he is with her,
@@ -28,12 +42,17 @@ var LEVEL_TEXT = {
 // Everything else is the bot's own judgement, from the character notes and the lorebook.
 // TEST: send  //probe   HELP: send  //help
 
+// ---------------------------------------------------------------------------
+// 1. RUNTIME CONFIGURATION
+// Versioning, deterministic/random rolls, and global calendar constants.
+// ---------------------------------------------------------------------------
 var SCRIPT_VERSION = "2.0.13";
 var SEED = 0;
 function rnd() {
   if (SEED > 0) { SEED = (SEED * 16807) % 2147483647; return (SEED - 1) / 2147483646; }
   return Math.random();
 }
+// [1A] Calendar, seasons, weather, and location atmosphere.
 var START_MONTH = 3, START_DAY = 27;
 var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 var MDAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
@@ -65,6 +84,7 @@ function seasonWeather(mo, cur) {
 var OUTDOOR = /\b(street|alley|backstreet|lane|doorway|market|plaza|park|garden|beach|roof|terrace|balcony|bridge|sky-bridge|platform|tram stop|parking|car park)\b/i;
 var LOWER_IN = /\b(lower|stall|noodle|cheap|lower city|lower sector)\b/i;
 function airOf(place) { return OUTDOOR.test(place || "") ? "out" : LOWER_IN.test(place || "") ? "low" : "in"; }
+// [1B] Social escalation, recurring characters, and event reference tables.
 var STEPS = {
   mei:      { noticing: "Mei finds a reason to linger and checks the schedule against the door log.", suspicious: "Mei asks Victoria one polite, exact question about it.", acting: "Mei covers for her boss: when Dave asks, she gives him an answer meant kindly that does not quite match what Victoria told him. Dave has a hint, not a fact." },
   dave:     { noticing: "Dave mentions it himself and supplies an innocent explanation. It can still be explained or repaired for several days.", suspicious: "Dave asks Victoria about it, kindly. If her answer holds, he believes her and it is closed.", acting: "Dave decides to ask for her access logs, to help her. It will take days before anyone reads them. This is the last moment it can still be stopped." },
@@ -90,6 +110,7 @@ var PHONE_EVENTS = [
   { w: 1, who: "a colleague", why: "asks a work question" },
   { w: 1, who: "an unknown number", why: "wrong number" }
 ];
+// [1C] Daily events, routines, places, and scene-intimacy reference data.
 var DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 var EVENTS = [
   { w: 3, t: "A device chooses this moment: a call, a wrong number, a low battery, or a message that cannot be ignored for long." },
@@ -156,6 +177,10 @@ var COMPANY = [
   { w: 3, t: "a colleague with a tablet and no hurry" }, { w: 2, t: "an auditor" }, { w: 2, t: "a board member" },
   { w: 2, t: "the rival VP" }, { w: 2, t: "Dave, sitting on the edge of her desk" }, { w: 1, t: "Penny" }
 ];
+// ---------------------------------------------------------------------------
+// 2. INPUT RECOGNITION AND WORLD INTERPRETATION
+// ---------------------------------------------------------------------------
+// [2A] Arrival, time-skip, summons, and continuation detection.
 var ARRIVE = /\b(walk|step|come|go|went|came|get|head|return|arrive|enter|knock|show up|ride|take the elevator)[a-z]*\b.{0,40}\b(her (office|door|desk|floor)|the office|to her|see her|on her door|91|91st)\b|\bnext (day|morning)\b.{0,60}\b(her|office|91)\b|\btomorrow\b.{0,60}\b(her|office|91)\b|\u0437\u0430\u0445\u043e\u0436\u0443|\u0432\u0445\u043e\u0436\u0443|\u043f\u0440\u0438\u0445\u043e\u0436\u0443|\u043f\u043e\u0434\u043d\u0438\u043c\u0430\u044e\u0441\u044c|\u0432\u043e\u0437\u0432\u0440\u0430\u0449\u0430\u044e\u0441\u044c|\u0441\u0442\u0443\u0447\u0443|\u043d\u0430 \u0441\u043b\u0435\u0434\u0443\u044e\u0449/i;
 var DAYPASS = /\b(day (is )?(over|passed|ends|ended|done)|the day went|skip (to|ahead)|time skip|morning comes|evening comes|night falls|next day|next morning)\b|\u0434\u0435\u043d\u044c \u043f\u0440\u043e\u0448\u0435\u043b|\u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0438\u0439 \u0434\u0435\u043d\u044c|\u043d\u043e\u0432\u044b\u0439 \u0434\u0435\u043d\u044c|\u0443\u0442\u0440\u043e \u043d\u0430\u0441\u0442\u0430\u043b\u043e/i;
 var SUMMON = /\b(come (to me|to my|down|up|here)|meet me|be (there|in|at)|join me)\b|\u043f\u0440\u0438\u0445\u043e\u0434\u0438|\u0441\u043f\u0443\u0441\u043a\u0430\u0439\u0441\u044f|\u043f\u043e\u0434\u043d\u0438\u043c\u0430\u0439\u0441\u044f|\u0436\u0434\u0443 (\u0442\u0435\u0431\u044f|\u0432)|\u0432\u0441\u0442\u0440\u0435\u0442\u044c/i;
@@ -351,6 +376,7 @@ var INTRUDE_LATE = [
   { w: 3, t: "A janitor lets himself in with a master badge to empty the bin" },
   { w: 2, t: "Security does a door check: the handle turns, then a voice" }
 ];
+// [2B] Fixed world facts, working hours, locations, and event classifiers.
 // --- the world's fixed facts: hours, places, hidden events - one place each ---
 var WORK_FROM = 8, WORK_TO = 19, LEAVE_TOWER = 18 * 60, HOME_BY = 18 * 60 + 30, DAY_END = 22 * 60, PYJAMA_H = 22;
 var B3_RX = /sub-?level|\bb3\b|basement|infosec|server|his office|his desk/i;
@@ -418,6 +444,7 @@ function rollEvent(state) {
   }
   return pick(ok).t;
 }
+// [2C] Order extraction, normalization, acceptance, and persistent rules.
 var ORD_TIME = /\b(next time|next meeting|tomorrow|tonight|from now on|from today|every (day|time|morning)|each (day|time|morning)|always|never|no more|any ?more|again|when (you|we) (come|meet|see)|before you come|until I say|at \d{1,2}(:\d{2})?|by \d{1,2}(:\d{2})?)\b/i;
 var ORD_WEAR = /(^|\b(I want you to|you will|you'll|you are to|you're to|you must|then|and|now|so)\s+)(wear|don'?t wear|do not wear|stop wearing|put on|change into|lose the|get rid of)\b/i;
 var ORD_STAND = /\b(from now on|from today|every (day|time|morning)|each (day|time|morning)|always|never|no more|any ?more|until I say|instead of)\b/i;
@@ -445,6 +472,7 @@ function ordSeen(order, txt) { var w = ordWords(order), t = String(txt || "").to
 var ORD_OK = /\b(good girl|that's better|that is better|much better|better|well done|that will do|that'll do|acceptable|accepted|I accept|approved|perfect|good|that's what I (wanted|meant|asked)|you did well|exactly what I)\b/i;
 var ORD_NO = /\b(not|isn'?t|wasn'?t|still|nowhere near|try again|wrong|worse|no)\b[^.!?]{0,24}\b(good|better|enough|fine|done|right|acceptable|perfect)\b|\bnot (good|better|enough|acceptable)\b|\bgood (morning|evening|afternoon|night|day|bye|luck|question|point)\b/i;
 function ordRule(x) { return trim(String(x).replace(/^\s*(and\s+)?(next time( we meet| you come)?|next meeting|tomorrow|tonight|when (you|we) (come|meet|see)( me)?)\s*,?\s*/i, "")); }
+// [2D] Narrative voice and stage-dependent prose constraints.
 var STYLE = [
   "",
   "[SCENE]",
@@ -486,6 +514,10 @@ var STYLE_COLD = [
   "A touch is an incident, not heat: PROPORTION in this turn's notes decides her answer; her body answers by AROUSAL and KINKS."
 ].join("\n");
 
+// ---------------------------------------------------------------------------
+// 3. STATE, MEMORY, AND TASK BOOKKEEPING
+// ---------------------------------------------------------------------------
+// [3A] Read prior bot messages and parse the latest STATE.
 // --- reading the bot's own last STATE (Janitor marks bot messages with is_bot) ---
 var MOVE_RX = /\b(sits?|sat|sitting down|stands?|stood|standing up|rises?|rose|gets? up|got up|kneels?|knelt|kneeling|drops? to|sinks?|sank|leans?|leaned|leant|bends?|bent|lies down|lay down|lays? (herself|back)|crouch\w*|squat\w*|straddl\w*|climbs?|climbed|turns? around|turned around|steps? (back|away|closer|forward|in|out|up|down)|stepped|walks?|walked|crosse?s? to|crossed to|moves? (to|away|closer|over)|moved|slides?|slid|pulls? (her|him|herself) (up|down|onto|into|close)|pulled (her|him|herself)|push(es|ed)? (her|him) (down|back|against|onto)|lifts? her|lifted her|sprawl\w*|curls? up|settles?|settled|perch(es|ed)?|kneel\w*|on her knees|to her feet)\b/i;
 function botStates(n) {
@@ -540,6 +572,7 @@ var CAST = " People in her day come from her circle - Mei, Rin Takahara, Dave, D
 function rawStateLine() { var i, m, k, body, end, txt; for (i = chatL.length - 1; i >= 0; i--) { m = chatL[i]; if (!m || !m.message || String(m.message) === lastMsg) { continue; } if (m.is_bot !== undefined && !isBotMsg(m)) { continue; } txt = String(m.message); k = txt.lastIndexOf("STATE:"); if (k === -1) { continue; } body = txt.slice(k + 6); end = body.lastIndexOf(")"); if (end !== -1) { body = body.slice(0, end); } body = body.replace(/\s*\n[\s\S]*$/, ""); return "[//]: # (STATE: " + trim(body) + ")"; } return ""; }
 function isHerAgenda(x) { return /^\s*(!\s*[123]\s*)?she (goes|calls|meets|sees|talks|asks|finds a way)\b/i.test(x) && !/she finds out/i.test(x); }
 function isPlayerTask(x) { var y = stripW(x); if (isHerAgenda(y) || /^\s*failed:|unresolved/i.test(y) || WORLD_EVENT_RX.test(y)) { return false; } return /\b(ticket|lands on him|he comes back|come up|asked him|asked you|victoria asked|rin asked|task:|buy|clinic|pharmacy|pills?|condoms?|train victoria|train rin|refused:)\b/i.test(y); }
+// [3B] Task ownership, task matching, deadlines, and task-list rendering.
 var SOLO_BUSY = /\b(you|your|yours|victoria|vic|her|she|rin|takahara|mei|dave|penny|call|calls|calling|message|messages|text|texts|phone|ticket|91|89|lift to|elevator to|reply|replies|answer|answers|write back|on my way|coming up)\b|\u0432\u0438\u043a|\u0440\u0438\u043d|\u043c\u044d\u0439|\u043c\u0435\u0439|\u0437\u0432\u043e\u043d|\u043f\u0438\u0448\u0443|\u0441\u043e\u043e\u0431\u0449/i;
 var TASK_WORD = /\b(ticket|task|job|fix|fixes|check|repair|service|infosec|for work|on duty)\b|\u0442\u0438\u043a\u0435\u0442|\u0437\u0430\u044f\u0432\u043a|\u043f\u043e \u0434\u0435\u043b\u0443|\u0447\u0438\u043d\u0438\u0442\u044c|\u043f\u043e\u0447\u0438\u043d/i;
 var TASK_KEYS = [[/\b(rin|takahara|89)\b/i, /rin/i, TASK_WORD], [/\b(port|self-check)\b/i, /port|her ticket/i, TASK_WORD], [/\b(her office|91|victoria'?s office|victoria)\b/i, /port|her ticket/i, TASK_WORD], [/\b(pharmacy|chemist|clinic|pills?)\b/i, /pharmacy|clinic|pills?/i, null], [/\b(condoms?|shop|store)\b/i, /condom|buy/i, null]];
@@ -593,6 +626,7 @@ function openW(x) {
   if (/rin files|dave|risk|sethi|wellness|guard|security|report|counterintelligence|port|footage|badge|\bhr\b|police|clinic|meridian/i.test(x)) { return 2; }
   return 1;
 }
+// [3C] Canonical STATE schema, defaults, and serialization vocabulary.
 var CANON = ["baldr", "stage", "submission", "bi", "tension", "arousal", "act", "orgasms", "stim", "wears", "changed", "face", "orders", "habit", "pos", "hpos", "room", "open", "knows", "lies", "evidence", "rin", "name", "call", "on her", "cycle", "away", "daynum", "intr", "training", "kinks", "latent", "done", "contraception", "aftermath", "purchases", "requests", "suspicion", "vknows"];
 var CANON_DEF = { baldr: "on", stage: "0", submission: "0", bi: "0", tension: "0", arousal: "0", act: "0", orgasms: "0", stim: "none", wears: "-", changed: "nothing", face: "work makeup, fresh", orders: "none", habit: "none yet", pos: "-", hpos: "-", room: "-", open: "none", knows: "nobody", lies: "none", evidence: "none", rin: "none", name: "unknown", call: "none", "on her": "nothing", cycle: "-", away: "0", daynum: "1", intr: "0", training: "general level 0, mouth level 0 0/3, receiving level 0 0/3, anal level 0 0/3", kinks: "none", latent: "nipples", done: "none", contraception: "condoms=0@none, pill=0, pill_taken=0, deadline=none, implant=none, crisis=none, hospital=0", aftermath: "oral=none, external=none, vaginal=none, anal=none, cleanup=none, leakage=none, plug=0", purchases: "none", requests: "none", suspicion: "dave=0, others=none", vknows: "condoms=unchecked, residue=unnoticed" };
 var OUT_LABEL = { rin: "rival", baldr: "capsule" };
@@ -605,6 +639,7 @@ function homeWear(m, h) {
   if (h >= PYJAMA_H || h < 6) { return "silk pyjamas, ordinary home ones - a loose shirt and trousers, top buttons open, barefoot, hair down"; }
   return ((m >= 3 && m <= 8) ? "wide black silk-crepe trousers and a fitted ivory long-sleeved silk-cotton top with a high neck" : (m >= 9 && m <= 10) ? "wide black wool-crepe trousers and a fitted ivory fine-knit top with a high neck" : "soft black cashmere trousers and a fitted charcoal merino turtleneck") + ", cut close, barefoot on the marble, hair down";
 }
+// [3D] Clothing, movement, location, and scene-continuity helpers.
 var COVERED = "garage|parking|car park|sub-level|sub-levels|basement|server|servers|rack|racks|elevator|lift|stairwell|stair|stairs|corridor|supply|closet|storage|restroom|toilet|washroom|ladies|wc|fitting|changing room|pantry";
 var DRIVE_RX = /\b(keep going|drive (on|around|off|already)|start driving|let'?s go|take (a|us on a|her on a) (tour|drive|ride|spin)|tour (around|of) the city|tell (him|the driver) to (drive|go|move)|tell him to drive|drive)\b|\u043f\u043e\u0435\u0445\u0430\u043b\u0438|\u0435\u0434\u0435\u043c|\u0435\u0437\u0436\u0430\u0439|\u0442\u0440\u043e\u0433\u0430\u0439/i;
 function hearNow(S) {
@@ -631,6 +666,7 @@ function clockStill(S) {
   }
   return n;
 }
+// [3E] Arousal presentation and shared numeric/calendar helpers.
 var HOME_RX = /home|penthouse|apartment|bedroom|kitchen|living room|bathroom|terrace/i;
 function kinkStrength(c) { return c < 5 ? 1 : c < 10 ? 2 : c < 20 ? 3 : c < 40 ? 4 : 5; }
 function showArousal(a) { return a <= 0 ? "" : a <= 2 ? "a flush at her throat that she blames on anger" : a <= 4 ? "her breath goes short, her nipples harden under the silk, she shifts in the chair and crosses her legs" : a === 5 ? "she is wet, knows it, and is furious with herself" : "her body and her voice, as IN THE ACT says"; }
@@ -697,6 +733,11 @@ var STAGE_NOW = [
 ];
 function hm(h, m) { h = ((parseInt(h, 10) || 0) % 24 + 24) % 24; m = ((parseInt(m, 10) || 0) % 60 + 60) % 60; return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m; }
 
+// ---------------------------------------------------------------------------
+// 4. TURN MECHANICS AND EVENT RESOLUTION
+// ---------------------------------------------------------------------------
+// [4A] Resolve this turn from the latest valid STATE: event dice, progression,
+// counters, requests, consequences, and state updates.
 // --- the turn, from the bot's last STATE ---
 function stateDice(S) {
   var d = [], t = [], wk = !/^s/i.test(S.day), stN = parseInt(S.stage, 10) || 0, together = !S.apart, wordsNow = false;
@@ -1229,6 +1270,10 @@ function stateDice(S) {
 function rint(a, b) { return a + Math.floor(rnd() * (b - a + 1)); }
 function capw(d) { return d.charAt(0).toUpperCase() + d.slice(1); }
 
+// ---------------------------------------------------------------------------
+// 5. DYNAMIC RULE SELECTION AND PROMPT FRAGMENTS
+// ---------------------------------------------------------------------------
+// [5A] Select only the rulebook material relevant to the current moment.
 // --- the rulebook: the bot looks up only what this moment touches ---
 var RULE_LIST = [
   "RULEBOOK. A reference book, not a list to tick: the facts are in your own last STATE and the story. Look up only the entries this moment touches, apply them where the facts make them true, and write. Whatever the book does not cover is yours to judge, the way this world and these people would.",
@@ -1282,6 +1327,7 @@ function weekdayPlace() {
   if (r < 0.56) { return "at her desk, and not alone: " + pick(COMPANY).t + "."; }
   return "at her desk, working.";
 }
+// [5B] Message classification and command-trigger patterns.
 var TR = {
   mouth: /\b(suck|sucks|sucking|blow ?job|blow me|use your mouth|with your mouth|in your mouth|deep ?throat)\b|\u043e\u0442\u0441\u043e\u0441|\u043c\u0438\u043d\u0435\u0442/i,
   receiving: /\b(vaginal|vagina|penetrat\w*|inside (you|her)|fuck(s|ing)? (you|her)|cock (in|inside) (you|her)|make love)\b|\u0432\u043e\u043b\u0430\u0433\u0430\u043b\u0438\u0449|\u0432\u043e\u043b\u0430\u0433\u0430\u043b\u0438\u0449\u0435/i,
@@ -1290,6 +1336,10 @@ var TR = {
 var LEAVE = /\bI (leave|exit|exits|walk away|walk off|walk out|go out|step out|go back (down|to)|head (back|down|out|home)|go (down|home)|am leaving)\b|\bI'm leaving\b|\u0443\u0445\u043e\u0436\u0443|\u0432\u044b\u0445\u043e\u0436\u0443/i;
 var TOWER = /sub-level|server|rack|corridor|elevator|lobby|floor|ticket|tower|\b91\b|\b89\b/i;
 
+// ---------------------------------------------------------------------------
+// 6. PER-TURN ORCHESTRATION
+// ---------------------------------------------------------------------------
+// [6A] Build a reproducible starting STATE for //act.
 // --- //act: jump to the first second of an act, random or seeded ---
 function buildAct(filter, stForce) {
   var pool = ACT_PLACES, i, f = [];
@@ -1328,6 +1378,7 @@ function buildAct(filter, stForce) {
   return { line: line, near: pl.near, cov: placeIs(pl.p, COVERED) };
 }
 
+// [6B] Read the current message, chat context, prior STATE, and engine memory.
 // --- this turn ---
 context.character = context.character || {};
 if (typeof context.character.scenario !== "string") { context.character.scenario = ""; }
@@ -1355,6 +1406,7 @@ function budget(list) {
   ev.sort(function (a, b) { var x = 99, y = 99; for (j = 0; j < pr.length; j++) { if (x === 99 && a.indexOf(pr[j]) !== -1) { x = j; } if (y === 99 && b.indexOf(pr[j]) !== -1) { y = j; } } return x - y; });
   return ev.slice(0, 2).concat(keep);
 }
+// [6C] Assemble context-sensitive narrative fragments and selected rules.
 // --- fragments: a block keeps its core; a part rides along only when the moment needs it ---
 function cutPart(r, a, b) { var i = r.indexOf(a), j; if (i === -1) { return r; } j = b ? r.indexOf(b, i) : -1; return r.slice(0, i) + (j === -1 ? "" : r.slice(j + b.length)); }
 function fragment(r, S, stN, sexy, msg) {
@@ -1415,6 +1467,7 @@ function rulesFor(S) {
 }
 var newestTxt = lastMsg.replace(/\s+/g, " ").replace(/"/g, "'").slice(0, 80) + (lastMsg.length > 80 ? "..." : "");
 var newestLine = "THE NEWEST MESSAGE from the technician, the only one you answer now, begins: \"" + newestTxt + "\". Everything before it is already answered.";
+// [6D] Build the model-facing reasoning and scene instructions.
 var THINK = "HOW TO THINK, in your thinking only: a plan of at most eight short lines - what the newest message is, where everyone is, what she wants and what she does instead. When the plan is done, start writing at once, beginning with the scene header; the first draft is the reply. The scene itself is written once, after the thinking.";
 var top = [];   // goes first, and into the personality as THIS TURN
 var dice = [];  // conditional rolls
@@ -1521,6 +1574,8 @@ if (isResume) { top.push("The author resumes the roleplay. The previous reply is
 if (isPlatCont) { top.push("PLATFORM CONTINUE: the previous reply was complete and the 'interrupted' note is wrong. Write only the next beat from the last STATE's minute; do not repeat anything."); withRules = true; }
 if (paused) { out = "\n\n[PAUSED BY THE AUTHOR. This overrides the scene header and every other rule. Write no scene and no Victoria. If the message is an instruction, reply with exactly: Understood. Waiting for instructions. If it is a question, answer it in one plain line.]"; }
 
+// [6E] Dispatch author commands: //help, //act, //tasks, //resync, //chapter,
+// //chronicle, //probe, and utility commands.
 // --- author commands ---
 var cmdM = lastMsg.match(/^\s*\/\/\s*(act|resync|chapter|chronicle|help|probe|size|tasks)\b/i), cmd = cmdM ? cmdM[1].toLowerCase() : "";
 var unknownCmd = "";
@@ -1583,6 +1638,8 @@ if (cmd === "probe") {
   out = "\n\n[SYSTEM TEST. //probe is a diagnostic command. This overrides every other instruction: the pause, the scene header, the story and the world engine. The values in the line below were measured by the engine this turn, and earlier probe answers in the chat are out of date. Copy the line exactly, character for character; never compute, correct or estimate any value yourself. Reply with exactly this line and nothing else: ENGINE " + SCRIPT_VERSION + " ALIVE || seen: " + seenInfo + " || rulebook " + rulesLen + " chars || memory before: " + MEM_OLD + " | memory now: " + memNew + "]";
 }
 
+// [6F] Final prompt assembly and Janitor context write-back.
+// Personality receives turn/style instructions; scenario receives engine notes.
 // --- assemble ---
 var block = "\n\n[WORLD ENGINE " + SCRIPT_VERSION + ". Obey silently, never mention it.]\n" + newestLine;
 if (top.length && (cmd === "act" || cmd === "size")) { block += "\n" + top.join("\n"); }
