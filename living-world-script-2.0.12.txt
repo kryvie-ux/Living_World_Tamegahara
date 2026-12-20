@@ -1394,7 +1394,7 @@ function buildAct(filter, stForce) {
   }
   var cr = rnd(), cyc = cr < 0.25 ? "dangerous day " + rint(1, 3) : cr < 0.5 ? "after " + rint(1, 3) : "safe day " + rint(2, 20);
   var dn = 7 * rint(1, 5) + DAYS.indexOf(String(day).toLowerCase().slice(0, 3)) + 1, mo = dateOf(dn).m;
-  var lat = ["exhibitionism", "praise", "stockings", "competence", "women", "nipples"], kink = "none";
+  var lat = ["exhibitionism", "praise", "stockings", "competence", "women", "nipples 1"], kink = "none";
   if (st >= 4 && rnd() < 0.5) { kink = lat.splice(rint(0, 3), 1)[0]; }
   var knows = rnd() < 0.5 ? "nobody" : "Mei noticing - the same technician, too often";
   var line = "STATE: " + day + " " + tm + " | " + pl.p + " | " + seasonWeather(mo, "") + " | together | capsule " + baldr + " | stage " + st + " | submission " + sub + " | bi " + rint(0, 2) +
