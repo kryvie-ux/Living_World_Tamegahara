@@ -13,7 +13,7 @@
 // below are organizational only; they do not change runtime behavior.
 // ============================================================================
 
-// LIVING WORLD 2.0.27 - Janitor AI, Advanced Script (ES5)
+// LIVING WORLD 2.0.28 - Janitor AI, Advanced Script (ES5)
 // AUTHOR: ChatGPT (OpenAI), Arousal subsystem rewrite prepared at the repository owner's request.
 // A thin engine: it keeps the clock, the calendar and time skips, where she is and whether he is with her,
 // her clothes and his orders, the open items with their hours, her stage and the hidden STATE line.
@@ -24,7 +24,7 @@
 // 1. RUNTIME CONFIGURATION
 // Versioning, deterministic/random rolls, and global calendar constants.
 // ---------------------------------------------------------------------------
-var SCRIPT_VERSION = "2.0.27";
+var SCRIPT_VERSION = "2.0.28";
 
 // Training-level narrative reference. Used by stateDice when a matching track is active.
 // Describes expression only; progression and level changes are handled elsewhere.
@@ -1224,13 +1224,13 @@ function stateDice(S) {
       t.push("IF HE GOES TO HER NOW (" + when.day + " " + hm(when.h, when.m) + "): Victoria is " + whereNow + " This is a fact; do not move her to suit him." + visitHint + (officeVisit && (officeVisitCount >= 3 || repeatOfficePattern) ? " This is unannounced office visit number " + officeVisitCount + ": Mei has noticed the pattern, checks the calendar and door log, and keeps 'Mei noticing - repeated unannounced visits' in knows. She is more guarded and may ask Victoria a precise, polite question; the tower's existing background-pressure consequences may follow. Do not reset this pattern even if older chat messages are no longer visible." : ""));
     }
     else if (SUMMON.test(lastMsg)) { t.push(stN === 0 ? "HE CALLS HER TO HIM: nothing obliges her yet. She does not go." : "HE CALLS HER TO HIM: " + pick(REPLY_TO_SUMMON).t + ". Show how she gets away and the way there."); }
-    if (!mornJump && DAYPASS.test(lastMsg) && !ARRIVE.test(lastMsg)) { t.push("DAY SKIP: a montage of the day that passed - two or three concrete events, at least one chance (a call, a delay, a kindness, an intrusion) and one ordinary work beat; if he was absent, one beat of her noticing the silence. One header, one STATE, one day; it ends when she lies down."); }
+    if (!mornJump && DAYPASS.test(lastMsg) && !arriveNow) { t.push("DAY SKIP: a montage of the day that passed - two or three concrete events, at least one chance (a call, a delay, a kindness, an intrusion) and one ordinary work beat; if he was absent, one beat of her noticing the silence. One header, one STATE, one day; it ends when she lies down."); }
     if (RIN_PLACES.test(S.place) && !/board/i.test(S.place) && (wk || S.h >= LEAVE_TOWER / 60) && S.h >= WORK_FROM && (tenEff(S.tension) >= 6 || S.arousal >= 4 || !/^(nothing|none)/i.test(S.changed) || S.h >= LEAVE_TOWER / 60) && !rinTicketDue && !outsideIn && rnd() < 0.15) {
       outsideIn = true;
       t.push("RIN TAKAHARA, now: VP from floor 89, married to Dave's brother Kaito, Victoria's rival for her seat, secretly off Baldr, and she has wanted Victoria for a long time. Victoria is alone and not at her best, and Rin has seen it. She comes close carefully and in control: a hand on the arm, a look a second too long, an exact compliment, an offer to talk somewhere quieter. She lets Victoria take every step herself and stops at a clear refusal, which only makes her patient. Whatever happens leaves something: a mark, a message, a favour owed, a thing Rin now knows.");
       S.rinCame = true;
     }
-    if (workHours(S) && TOWER.test(lastMsg) && !rinTicketDue && !ARRIVE.test(lastMsg) && !outsideIn && rnd() < 0.06) {
+    if (workHours(S) && TOWER.test(lastMsg) && !rinTicketDue && !arriveNow && !outsideIn && rnd() < 0.06) {
       outsideIn = true;
       t.push("RIN FINDS HIM. This reply is not Victoria's scene. Rin Takahara, VP from floor 89, turns up where the technician is with a reason that does not quite hold - a ticket from 89 that asked for him by number, the same elevator, a corridor a VP has no business in. She flirts with him as openly as she flirts with everyone, asks one question that is not about the work, and wants him without hiding it: a move or a clear opening, on her terms, and she leaves first. Voice her; never write his answer. Update rin.");
       S.rinCame = true;
@@ -1631,7 +1631,7 @@ var S = readBotState();
   }
   if (!nonActionIntent && TR.anal.test(lastMsg)) { top.push("ANAL: if her anal level is below 2, it is closed - see TRAINING."); }
   if (leaveNow) { dice.push("IF HIS MESSAGE SAYS HE LEAVES: one sentence for it at most; the rest of the reply is already her own scene without him."); }
-  if (ARRIVE.test(lastMsg)) {
+  if (arriveNow) {
     var tue = rnd() < 0.2 ? "on floor 60, outside the boardroom in a short break, people standing about" : "on floor 60 in the board meeting with Dave, or with its follow-ups";
     dice.push("IF HE GOES TO HER NOW, where she is when he gets there: weekday before 07:30 - not in yet; Tue or Thu 10:00-13:00 - " + tue + "; other weekday hours 07:30-18:00 - " + weekdayPlace() + "; after 18:00 - gone for the day, never still at her office; weekend - usually at home and the office floor is empty. This is a fact; do not move her to suit him. If he specifically visits her office during working hours and she is away, Mei receives him and says Lady Victoria is not in; after hours the office is empty and Mei has left. Repeated unannounced visits are noticed by Mei from the third attempt and begin accumulating consequences.");
   }
@@ -1784,4 +1784,4 @@ var _marks = ["\n\n[ENGINE BLOCK]", "\n\n[WORLD ENGINE", "\n\n[PAUSED BY THE AUT
 for (_mi = 0; _mi < _marks.length; _mi++) { _ix = _baseSc.indexOf(_marks[_mi]); if (_ix !== -1 && (_cut === -1 || _ix < _cut)) { _cut = _ix; } }
 if (_cut !== -1) { _baseSc = _baseSc.slice(0, _cut); }
 context.character.scenario = _baseSc + "\n\n[ENGINE BLOCK]\n[ENGINE MEMORY " + memNew + " - bookkeeping, ignore it]" + out;
-// END OF SCRIPT 2.0.27
+// END OF SCRIPT 2.0.28
