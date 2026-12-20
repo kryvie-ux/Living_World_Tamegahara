@@ -729,7 +729,7 @@ function stateDice(S) {
   var USER_ORGASM_RX = /\b(i (?:just )?(?:came|have come|cum|finished|finish|orgasmed|orgasm|climaxed|climax)|i\x27ve (?:come|finished)|i have (?:come|finished))\b|\bя (?:кончил|кончаю|закончил)\b/i;
   var userOrgasmIntent = USER_ORGASM_INTENT_RX.test(lastMsg) || (USER_ORGASM_PERMISSION_RX.test(lastMsg) && (actWas || /\b(come|cum|finish|orgasm|climax)\b/i.test(lastBotText())));
   var userOrgasmNow = USER_ORGASM_RX.test(lastMsg) && !userOrgasmIntent && (actWas || /\b(cum|orgasm|climax|inside you|inside her)\b/i.test(lastMsg) || /\bя (?:кончил|кончаю|закончил)\b/i.test(lastMsg));
-  var actEnding = actWas && (ACT_END_RX.test(actEventText) || LEAVE.test(lastMsg)), actNow = actWas && !actEnding;
+  var actEnding = actWas && (ACT_END_RX.test(actEventText) || LEAVE.test(lastMsg)), actNow = (actWas && !actEnding) || actStarted;
   if (actStarted) { actNow = true; }
   var inAct = actNow, rails = together && /^none/i.test(trim(String(S.f.orders || "none"))) && /^none/i.test(trim(String(S.f.habit || "none")));
   function setApart(v) { S.apart = v; together = !v; inAct = actNow; rails = together && /^none/i.test(trim(String(S.f.orders || "none"))) && /^none/i.test(trim(String(S.f.habit || "none"))); }
