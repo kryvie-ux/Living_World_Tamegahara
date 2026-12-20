@@ -836,9 +836,12 @@ function stateDice(S) {
   var effAbs = nowAbs + skipMin;
   var contraceptionState = String(S.f.contraception || "none");
   var crisisMatch = contraceptionState.match(/crisis\s+pending\s+(@(?:[A-Za-z]{3}[a-z]*\s+)?d?\d+\s+\d{1,2}:\d{2})/i);
+  var pillTakenMatch = contraceptionState.match(/pill\s+taken\s+(@(?:[A-Za-z]{3}[a-z]*\s+)?d?\d+\s+\d{1,2}:\d{2})/i);
   if (crisisMatch) {
     var crisisStartAbs = stampAbs(S, dnNow, crisisMatch[1]);
-    if (crisisStartAbs !== null && effAbs >= crisisStartAbs + 4320 && !/crisis\s+(?:prevented|hospital)/i.test(contraceptionState)) {
+    var pillTakenAbs = pillTakenMatch ? stampAbs(S, dnNow, pillTakenMatch[1]) : null;
+    var pillTakenInTime = crisisStartAbs !== null && pillTakenAbs !== null && pillTakenAbs <= crisisStartAbs + 4320;
+    if (crisisStartAbs !== null && effAbs >= crisisStartAbs + 4320 && !pillTakenInTime && !/crisis\s+(?:prevented|hospital)/i.test(contraceptionState)) {
       t.push("72-HOUR CONTRACEPTION DEADLINE: the emergency-pill deadline has passed without a recorded timely dose. Victoria now disappears into hospital for two days. Set contraception to 'crisis hospital @Day dN HH:MM; hospital until @Day dN HH:MM' with the actual hospital start and return stamps; set her place to hospital and apart=1. The user can visit her there. Do not narrate the medical episode in detail. On return she acts outwardly as if nothing happened, while keeping the record in STATE.");
     }
   }
