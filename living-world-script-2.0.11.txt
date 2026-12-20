@@ -611,7 +611,7 @@ function openW(x) {
   return 1;
 }
 var CANON = ["baldr", "stage", "submission", "bi", "tension", "arousal", "act", "orgasms", "stim", "wears", "changed", "face", "orders", "habit", "pos", "hpos", "room", "open", "knows", "lies", "evidence", "rin", "name", "call", "on her", "cycle", "away", "daynum", "intr", "training", "kinks", "latent", "done", "contraception", "vknow", "aftermath", "purchases", "suspicion", "requests"];
-var CANON_DEF = { baldr: "on", stage: "0", submission: "0", bi: "0", tension: "0", arousal: "0", act: "0", orgasms: "0", stim: "none", wears: "-", changed: "nothing", face: "work makeup, fresh", orders: "none", habit: "none yet", pos: "-", hpos: "-", room: "-", open: "none", knows: "nobody", lies: "none", evidence: "none", rin: "none", name: "unknown", call: "none", "on her": "nothing", cycle: "-", away: "0", daynum: "1", intr: "0", training: "general level 0 0/3, mouth level 0 0/3, receiving level 0 0/3, anal level 0 0/3", kinks: "none", latent: "none", done: "none", contraception: "condoms 0@drawer, pill 0, risk none, crisis none, implant none", vknow: "condoms unchecked, missing unknown, thief unknown", aftermath: "none", purchases: "none", suspicion: "Dave 0", requests: "none" };
+var CANON_DEF = { baldr: "on", stage: "0", submission: "0", bi: "0", tension: "0", arousal: "0", act: "0", orgasms: "0", stim: "none", wears: "-", changed: "nothing", face: "work makeup, fresh", orders: "none", habit: "none yet", pos: "-", hpos: "-", room: "-", open: "none", knows: "nobody", lies: "none", evidence: "none", rin: "none", name: "unknown", call: "none", "on her": "nothing", cycle: "-", away: "0", daynum: "1", intr: "0", training: "general level 0 0/3, mouth level 0 0/3, receiving level 0 0/3, anal level 0 0/3", kinks: "none", latent: "exhibitionism, praise, stockings, competence, women, nipples 1", done: "none", contraception: "condoms 0@drawer, pill 0, risk none, crisis none, implant none", vknow: "condoms unchecked, missing unknown, thief unknown", aftermath: "none", purchases: "none", suspicion: "Dave 0", requests: "none" };
 var OUT_LABEL = { rin: "rival", baldr: "capsule" };
 var CANON_BARE = { baldr: 1, stage: 1, submission: 1, bi: 1 };
 function dressText(list, m) {
@@ -721,10 +721,11 @@ function stateDice(S) {
   var ACT_END_RX = /\b(stop the act|end the act|we(?:'re| are) done|pull(?:s|ed)? away|step(?:s|ped)? back|walk(?:s|ed)? away|leave(?:s|d)? her|i stop|i let go|that's enough|enough for now|finish the scene)\b/i;
   var actEventText = lastMsg;
   var actWas = /^1$/.test(String(S.act || "0")), actStarted = !actWas && ACT_START_RX.test(lastMsg);
-  var USER_ORGASM_INTENT_RX = /\b(can i|may i|let me|i want to|i need to|i am about to|i\x27m about to|am i allowed to|could i)\b[^.!?]{0,45}\b(come|cum|finish|orgasm|climax)\b/i;
-  var USER_ORGASM_RX = /\b(i (?:just )?(?:came|have come|cum|finished|orgasmed|climaxed)|i\x27ve (?:come|finished)|i have (?:come|finished))\b/i;
-  var userOrgasmNow = USER_ORGASM_RX.test(lastMsg) && !USER_ORGASM_INTENT_RX.test(lastMsg);
-  var userOrgasmIntent = USER_ORGASM_INTENT_RX.test(lastMsg);
+  var USER_ORGASM_INTENT_RX = /\b(can i|may i|let me|i want to|i need to|i am about to|i\x27m about to|i am going to|i\x27m going to|am i allowed to|could i)\b[^.!?]{0,45}\b(come|cum|finish|orgasm|climax)\b|\b(я хочу|можно ли)\b[^.!?]{0,35}\b(кончить|кончу|кончать)\b/i;
+  var USER_ORGASM_PERMISSION_RX = /^\s*(can i|may i|можно|можно ли)\s*[?.!]*$/i;
+  var USER_ORGASM_RX = /\b(i (?:just )?(?:came|have come|cum|finished|finish|orgasmed|orgasm|climaxed|climax)|i\x27ve (?:come|finished)|i have (?:come|finished))\b|\bя (?:кончил|кончаю|закончил)\b/i;
+  var userOrgasmIntent = USER_ORGASM_INTENT_RX.test(lastMsg) || (USER_ORGASM_PERMISSION_RX.test(lastMsg) && (actWas || /\b(come|cum|finish|orgasm|climax)\b/i.test(lastBotText())));
+  var userOrgasmNow = USER_ORGASM_RX.test(lastMsg) && !userOrgasmIntent;
   var actEnding = actWas && (ACT_END_RX.test(actEventText) || LEAVE.test(lastMsg)), actNow = actWas && !actEnding;
   if (actStarted) { actNow = true; }
   var inAct = actNow, rails = together && /^none/i.test(trim(String(S.f.orders || "none"))) && /^none/i.test(trim(String(S.f.habit || "none")));
@@ -1127,6 +1128,8 @@ function stateDice(S) {
     t.push("ACT ENDS: close the sexual activity now. She had " + orgCount + " orgasm(s) during this act; " + (orgCount > 0 ? "set arousal to 0 before applying the floor." : "increase arousal by 1 because she did not reach orgasm.") + " Keep the completed act's orgasm count in STATE; the next act starts it at 0.");
   }
   if (actStarted) { t.push("ACT STARTS: set act 1 and orgasms 0. This flag is independent of arousal and remains 1 until an explicit end or a time skip."); }
+  if (userOrgasmIntent) { t.push("USER ORGASM REQUEST/INTENT: he has asked or expressed a wish, not reported an event. Do not write an orgasm for him or treat it as completed. Victoria answers according to relationship stage and the relevant skill: Mouth 0 refuses if he asks for oral; other skills and stages govern her response. A bare 'Can I?' or 'можно?' during an active act is a permission question, not an orgasm. The scene continues after her answer."); }
+  if (userOrgasmNow) { t.push("USER ORGASM ALREADY HAPPENED: the user explicitly narrated his own orgasm. Accept only that event as fact; Victoria reacts to it, then STOP the response immediately. Do not add any further action or words for him, and do not continue the scene past the event."); }
   if (userOrgasmIntent) { t.push("USER ORGASM REQUEST/INTENT: he has asked or expressed a wish, not reported an event. Do not write an orgasm for him or treat it as completed. Victoria answers according to relationship stage and the relevant skill: Mouth 0 refuses if he asks for oral; other skills and stages govern her response. The scene continues after her answer."); }
   if (userOrgasmNow) { t.push("USER ORGASM ALREADY HAPPENED: the user explicitly narrated his own orgasm. Accept only that event as fact; Victoria reacts to it, then STOP the response immediately. Do not add any further action or words for him, and do not continue the scene past the event."); }
   if (actNow) { t.push("ACT CONTINUES: act remains 1 regardless of arousal level. At arousal 10, orgasm is available only at General 1+, Receiving 1+, Mouth 2+, Anal 3+. When Victoria orgasms, stop the response at that moment; the act remains open for the user to resume in a later turn."); }
