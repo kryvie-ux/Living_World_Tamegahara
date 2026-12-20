@@ -510,11 +510,7 @@ var STYLE_HEAT = [
   "[HOW SHE BEHAVES IN IT]",
   "SHE IS NOT SLOW, from stage 3 on. If his words or hands make it clear what he wants, she knows it and does not ask. She may object once, stall once, insult him once; then she begins, reluctantly, in her own way."
 ].join("\n");
-var STYLE_COLD = [
-  "",
-  "[BEFORE STAGE 3]",
-  "A touch is an incident, not heat: PROPORTION in this turn's notes decides her answer; her body answers by AROUSAL and KINKS."
-].join("\n");
+
 
 // ---------------------------------------------------------------------------
 // 3. STATE, MEMORY, AND TASK BOOKKEEPING
@@ -721,7 +717,6 @@ function readBotState() {
 }
 var TOP_TIER = /\b(slap|slaps|slapped|hit|hits|punch|punches|punched|smack|smacks|smacked|strike|strikes|struck|choke|chokes|choked|strangle|strangles|strangled|pin|pins|pinned)\s+(you|your|her)\b|\b(knife|blade|gun|pistol|rape|raped)\b|\b(unbutton|unbuttons|unbuttoned|undo|undoes|undid|strip|strips|stripped|rip|rips|ripped|tear|tears|tore|pull|pulls|pulled|yank|yanks|yanked|lift|lifts|lifted|hike|hikes|hiked|push|pushes|pushed|take|takes|took|open|opens|opened|slide|slides|slid|remove|removes|removed)\b[^.!?]{0,40}\b(your|her)\s+(blouse|shirt|top|skirt|bra|tights|blazer|jacket|buttons|clothes|panties|underwear|dress)\b|\b(grab|grabs|grabbed|squeeze|squeezes|squeezed|grope|gropes|groped|cup|cups|cupped|fondle|fondles|fondled|touch|touches|touched|stroke|strokes|stroked|kiss|kisses|kissed|lick|licks|licked)\b[^.!?]{0,30}\b(your|her)\s+(breast|breasts|chest|tits|ass|butt|thigh|thighs|crotch|pussy|nipple|nipples)\b|\b(between|under|up)\s+(your|her)\s+(legs|skirt|thighs)\b|\b(hold|holds|held|grab|grabs|grabbed|pin|pins|pinned|press|presses|pressed|tie|ties|tied|force|forces|forced|pull|pulls|pulled|raise|raises|raised)\b[^.!?]{0,20}\bwrists?\b[^.!?]{0,30}\b(above|over|behind)\b/i;
 var HURT_RX = /\b(mark|bruise|torn|ripped|unbutton|unbuttoned|open blouse|knife)\b/i;
-var TOUCH_RX = /\b(grab|grabs|grabbed|hold|holds|held|pull|pulls|pulled|push|pushes|pushed|touch|touches|touched|press|presses|pressed|seize|seizes|seized|catch|catches|caught)\b[^.!?]{0,30}\b(you|your|her)\b/i;
 var LOUD_RX = /\b(slap|slaps|slapped|punch|punches|punched|smack|smacks|smacked|scream|screams|screamed|shout|shouts|shouted|yell|yells|yelled|crash|crashes|crashed|smash|smashes|smashed|slam|slams|slammed|throw|throws|threw|knock over|knocks over|knocked over)\b|\bhit(s)? (you|your|her)\b/i;
 var VISIBLE_RX = /\b(kiss|kisses|kissed|undress|undresses|undressed|bend you over|bends you over|bent you over|straddle|straddles|straddled)\b/i;
 var EXPOSED_RX = /\b(unbuttoned|blouse open|shirt open|opening at buttons|bra showing|bare (shoulders|back|breasts|chest|legs|skin|thighs)|torn|ripped|naked|topless|skirt up|skirt hiked|skirt lifted)\b/i;
@@ -746,7 +741,6 @@ function hm(h, m) { h = ((parseInt(h, 10) || 0) % 24 + 24) % 24; m = ((parseInt(
 // --- the turn, from the bot's last STATE ---
 function stateDice(S) {
   var d = [], t = [], wk = !/^s/i.test(S.day), stN = parseInt(S.stage, 10) || 0, together = !S.apart, wordsNow = false;
-  var ACT_START_RX = /\b(kiss|kisses|kissed|fondle|fondles|fondled|caress|caresses|caressed|stroke|strokes|stroked|finger|fingers|fingered|penetrat\w*|fuck|fucks|fucked|fucking|intercourse|masturbat\w*|handjob|blow ?job|suck|sucks|sucking|deep ?throat|anal sex|vaginal sex|cunnilingus|rimming|sexting|dirty talk|phone sex|cybersex|orgasm|climax)\b|\b(touch|touches|touched|rub|rubs|rubbed|press|presses|pressed)\b[^.!?]{0,45}\b(breast|breasts|nipples?|chest|tits|thighs?|pussy|vagina|clit|clitoris|crotch|ass|genitals?)\b/i;
   var ACT_END_RX = /\b(stop the act|end the act|we(?:'re| are) done|pull(?:s|ed)? away|step(?:s|ped)? back|walk(?:s|ed)? away|leave(?:s|d)? her|i stop|i let go|that's enough|enough for now|finish the scene)\b/i;
   var actEventText = lastMsg;
    var ACT_EXPLICIT_RX = /\b(penetrat\w*|fuck\w*|intercourse|masturbat\w*|handjob|blow ?job|deep ?throat|anal sex|vaginal sex|cunnilingus|rimming|oral sex|use your mouth|go down on|put it inside|put your cock|insert\w*|finger\w* her|touch\w* her (pussy|clit|breasts?|nipples?)|rub\w* her (pussy|clit|breasts?|nipples?)|suck\w* (my |your |his )?(cock|dick|penis|me|him|it)|lick\w* (my |your |his )?(cock|dick|penis)|put (my|your|his) cock in (her|your) mouth)\b/i;
@@ -1018,7 +1012,6 @@ function stateDice(S) {
     addX.push("Dave calls her about a hint that something is wrong with her " + stampAt(dnNow, Math.max(18 * 60 + 30, nowMin0 + skipMin + 30)));
     if (!/dave/i.test(knEff)) { knEff = (/^nobody/i.test(knEff) ? "" : knEff + "; ") + "Dave noticing - someone hinted that something is wrong with her"; knowsFix = knEff; }
   }
-  var knOth = knEff.split(";").filter(function (x) { return trim(x) && !/\brin\b/i.test(x) && !/in passing/i.test(x); }).join("; ");
   if ((SEARCH_RX.test(lbt) || /(^|;)[^;]*\b(query|queried|search|searched|database|personnel|employee|accessed|opened|his file|B3-7741|audit logs?|security logs?)\b[^;]*/i.test(opnB.replace(/[^;]*(dave asks|risk asked)[^;]*/ig, ""))) && !/dave asks|risk asked/i.test(opnB)) { var hrNow = /human resources|\bHR\b|personnel/i.test(lbt); if (hrNow && !/HR answers/i.test(opnB)) { addX.push("!2 HR answers her request for B3-7741's file - his name, his shifts, nothing that explains him " + stampAt(dnNow + 1, 10 * 60)); } addX.push("Dave asks why she " + (hrNow ? "asked HR for a technician's file" : "was digging through the archives") + " - Risk asked him, at home tonight " + (nowMin0 < 20 * 60 ? stampAt(dnNow, 20 * 60 + 30) : stampAt(dnNow + 1, 20 * 60 + 30))); }
   var dq2;
   for (dq2 = 0; dq2 < dueL.length; dq2++) { if (/dave hears/i.test(dueL[dq2]) && !/dave calls/i.test(opnB) && !/dave calls/i.test(addX.join(";"))) { addX.push("Dave calls her about what he heard " + stampAt(dnNow, Math.max(18 * 60 + 30, nowMin0 + skipMin + 30))); } }
@@ -1474,7 +1467,6 @@ function budget(list) {
 // --- fragments: a block keeps its core; a part rides along only when the moment needs it ---
 function cutPart(r, a, b) { var i = r.indexOf(a), j; if (i === -1) { return r; } j = b ? r.indexOf(b, i) : -1; return r.slice(0, i) + (j === -1 ? "" : r.slice(j + b.length)); }
 function fragment(r, S, stN, sexy, msg) {
-  var crowdy = /partition clear|door open/i.test(String(S.f.room || "")) || S.apart, bodyPos = sexy || /\b(bent|bend|front down|face down|kneel|knees|astride|on her back|against the wall|wall|hands and knees|elbows)\b/i.test(String(S.f.pos || "") + " " + msg);
   var clothesNow = /\b(blouse|skirt|tights|stocking|bra|panties|button|zip|dress|jacket|blazer|heels|shoes|undress|strip|wear|clothes)\b/i.test(msg) || !/^\s*nothing/i.test(String(S.changed || "nothing")) || !/^\s*none/i.test(String(S.f.orders || "none")) || !/^\s*none/i.test(String(S.f.habit || "none")) || S.h < 9;
   if (r.indexOf("TENSION 0-10") === 0) {
     if (stN > 2) { r = cutPart(r, "At stage 0-2, at 8 she gets out", "goes home. "); }
@@ -1634,16 +1626,17 @@ var cmdM = lastMsg.match(/^\s*\/\/\s*(act|resync|chapter|chronicle|help|probe|si
 var unknownCmd = "";
 if (isCmd && !cmd) {
   unknownCmd = (lastMsg.replace(/^\s+/, "").match(/^\/\/\S*/) || ["//"])[0].replace(/[^\x20-\x7e]/g, "?").slice(0, 30);
-  out = "\n\n[UNKNOWN COMMAND from the author: " + unknownCmd + ". Not a scene and not an action of the technician. Reply with exactly this line and nothing else - no scene, no Victoria, no STATE: [UNKNOWN COMMAND " + unknownCmd + "] Send //help for the list.]";
+  out = "\n\n[AUTHOR COMMAND. Reply with exactly this text and nothing else: Команда не распознана]";
   cmd = "invalid";
-  cmdNote = "AUTHOR COMMAND " + unknownCmd + " is not a known command. Reply with exactly this line and nothing else - no scene, no Victoria, no STATE: [UNKNOWN COMMAND " + unknownCmd + "] Send //help for the list.";
+  cmdNote = "This is an author command, not roleplay. Reply with exactly: Команда не распознана";
 }
 var ackTag = cmd ? "//" + cmd : "";
 if (cmd === "act") {
   var rawAct = lastMsg.replace(/^\s*\/\/\s*act\s*/i, "").replace(/^\s+|\s+$/g, "");
   if (rawAct) {
     cmd = "invalid"; unknownCmd = "//act " + rawAct;
-    out = "\n\n[UNKNOWN COMMAND from the author: " + unknownCmd + ". //act takes no arguments. Reply with exactly this line and nothing else - no scene, no Victoria, no STATE: [UNKNOWN COMMAND " + unknownCmd + "] Send //help for the list.]";
+    out = "\n\n[AUTHOR COMMAND. Reply with exactly this text and nothing else: Команда не распознана]";
+    cmdNote = "This is an author command, not roleplay. Reply with exactly: Команда не распознана";
     ackTag = "";
   } else {
     SEED = 0;
@@ -1700,19 +1693,18 @@ if (cmd === "probe") {
 // [6F] Final prompt assembly and Janitor context write-back.
 // Personality receives turn/style instructions; scenario receives engine notes.
 // --- assemble ---
-var block = "\n\n[WORLD ENGINE " + SCRIPT_VERSION + ". Obey silently, never mention it.]\n" + newestLine;
-if (top.length && (cmd === "act" || cmd === "size")) { block += "\n" + top.join("\n"); }
-else if (!cmd) { block += "\nThe notes for this turn are in the THIS TURN block of the character notes."; }
+var block = "\n\n[WORLD ENGINE " + SCRIPT_VERSION + ". Obey silently, never mention it.]\n" + (cmd ? "AUTHOR COMMAND: the // message is a command, not dialogue or an action." : newestLine);
+if (!cmd) { block += "\nThe notes for this turn are in the THIS TURN block of the character notes."; }
 if (cmd === "act") {
-  cmdNote = newestLine + " AUTHOR COMMAND " + ackTag + ". The last message is not part of the story and not an action of the technician. The first line of the reply is exactly: [ACK " + ackTag + "] - then the scene header and the scene the command asks for. " + THINK + out;
+  cmdNote = "AUTHOR COMMAND //act. The message beginning with // has absolute priority and is not part of the story. The previous scene is stopped permanently. Use only the new random STATE and scene instructions in the scenario; ignore every previous scene and STATE. Write the scene directly, without analysis or a recap. " + THINK;
   out = block + out;
 } else if (cmd === "size") {
   out = block;
 } else if (cmd) {
-  cmdNote = newestLine + " AUTHOR COMMAND " + ackTag + ". The first line of the reply is exactly: [ACK " + ackTag + "] - then only what the command asks for, nothing else.";
-  if (cmd === "probe") { cmdNote = newestLine + " " + out.replace(/^\s+\[|\]$/g, ""); }
-  if (cmd === "invalid") { cmdNote = newestLine + " UNKNOWN AUTHOR COMMAND. This is not roleplay. Reply with exactly this line and nothing else, no scene, no character action and no STATE: [UNKNOWN COMMAND " + unknownCmd + "] Send //help for the list."; }
-  if (cmd === "tasks") { cmdNote = newestLine + " AUTHOR COMMAND //tasks. Not a scene. Reply with exactly the lines the notes give - the task list, then an empty line, then the STATE line in [//]: # (...), which belongs to the reply - no [ACK] line, nothing else."; }
+  cmdNote = "AUTHOR COMMAND " + ackTag + ". The message beginning with // is a command, not roleplay. The first line is exactly: [ACK " + ackTag + "] - then only what the command asks for, nothing else.";
+  if (cmd === "probe") { cmdNote = "AUTHOR COMMAND //probe. " + out.replace(/^\\s+\\[|\\]$/g, ""); }
+  if (cmd === "invalid") { cmdNote = "This is an author command, not roleplay. Reply with exactly: Команда не распознана"; }
+  if (cmd === "tasks") { cmdNote = "AUTHOR COMMAND //tasks. Not a scene. Reply with exactly the lines the notes give - the task list, then an empty line, then the STATE line in [//]: # (...), which belongs to the reply - no [ACK] line, nothing else."; }
 } else if (!paused) {
   out = block + out;
 }
