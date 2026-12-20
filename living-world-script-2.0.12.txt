@@ -21,14 +21,14 @@ var LEVEL_TEXT = {
 };
 // ===== END: EDIT ONLY HERE =====
 
-// LIVING WORLD 2.0.11 - Janitor AI, Advanced Script (ES5)
+// LIVING WORLD 2.0.12 - Janitor AI, Advanced Script (ES5)
 // AUTHOR: ChatGPT (OpenAI), Arousal subsystem rewrite prepared at the repository owner's request.
 // A thin engine: it keeps the clock, the calendar and time skips, where she is and whether he is with her,
 // her clothes and his orders, the open items with their hours, her stage and the hidden STATE line.
 // Everything else is the bot's own judgement, from the character notes and the lorebook.
 // TEST: send  //probe   HELP: send  //help
 
-var SCRIPT_VERSION = "2.0.11";
+var SCRIPT_VERSION = "2.0.12";
 var SEED = 0;
 function rnd() {
   if (SEED > 0) { SEED = (SEED * 16807) % 2147483647; return (SEED - 1) / 2147483646; }
@@ -1056,7 +1056,9 @@ function stateDice(S) {
   var mouthStim = !analStim && /\b(blow ?job|suck(ing|s)? (me|him|it)|deep ?throat|her mouth on (me|him)|use your mouth on)\b/i.test(lastMsg);
   var receivingStim = !analStim && !mouthStim && /\b(vaginal|vagina|penetrat\w*|inside (you|her)|fuck(s|ing)? (you|her)|cock (in|inside) (you|her)|make love)\b/i.test(lastMsg);
   var stimKind = analStim ? "anal" : mouthStim ? "mouth" : receivingStim ? "receiving" : "general";
-  var isStim = stimRx.test(lastMsg) || kIn.length > 0;
+  var userOrgasmIntent = /\b(can i|may i|could i|should i|is it okay if i|let me|i want to|i would like to|i'd like to)\b[^.!?]{0,55}\b(come|cum|finish|orgasm|climax)\b/i.test(lastMsg);
+   var userOrgasmDeclared = /\b(i (came|cum|finished|orgasmed|climaxed)|i'm coming|i am coming|i just came|i just finished)\b/i.test(lastMsg);
+   var isStim = !userOrgasmIntent && !userOrgasmDeclared && (stimRx.test(lastMsg) || kIn.length > 0);
   var painNow = /\b(pain|painful|hurt|hurts|hurting|bruise|bruises|bruised|slap|slapped|slaps|spank|spanked|spanks|bite|bites|biting|pinch|pinches|pinched|twist|twists|twisted|clamp|clamps|clamped|tear|tearing|force|forced)\b/i.test(lastMsg) &&
      !/\bspanking\b/i.test(String(S.kinks || ""));
    var skillMatch = trainingText.match(new RegExp("\\b" + stimKind + "\\s*(?:level\\s*)?(\\d)", "i"));
@@ -1636,4 +1638,4 @@ var _marks = ["\n\n[ENGINE BLOCK]", "\n\n[WORLD ENGINE", "\n\n[PAUSED BY THE AUT
 for (_mi = 0; _mi < _marks.length; _mi++) { _ix = _baseSc.indexOf(_marks[_mi]); if (_ix !== -1 && (_cut === -1 || _ix < _cut)) { _cut = _ix; } }
 if (_cut !== -1) { _baseSc = _baseSc.slice(0, _cut); }
 context.character.scenario = _baseSc + "\n\n[ENGINE BLOCK]\n[ENGINE MEMORY " + memNew + " - bookkeeping, ignore it]" + out;
-// END OF SCRIPT 2.0.10
+// END OF SCRIPT 2.0.12
