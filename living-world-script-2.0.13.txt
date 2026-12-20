@@ -24,7 +24,7 @@
 // 1. RUNTIME CONFIGURATION
 // Versioning, deterministic/random rolls, and global calendar constants.
 // ---------------------------------------------------------------------------
-var SCRIPT_VERSION = "2.0.15";
+var SCRIPT_VERSION = "2.0.16";
 
 // Training-level narrative reference. Used by stateDice when a matching track is active.
 // Describes expression only; progression and level changes are handled elsewhere.
@@ -1643,10 +1643,10 @@ if (cmd === "probe") {
 var block = "\n\n[WORLD ENGINE " + SCRIPT_VERSION + ". Obey silently, never mention it.]\n" + (cmd ? "AUTHOR COMMAND: the // message is a command, not dialogue or an action." : newestLine);
 if (!cmd) { block += "\nThe notes for this turn are in the THIS TURN block of the character notes."; }
 if (cmd === "act") { out = block + out; }
-} else if (cmd === "size") {
+else if (cmd === "size") {
   out = block;
 } else if (cmd) {
-  cmdNote = "AUTHOR COMMAND " + ackTag + ". The message beginning with // is a command, not roleplay. The first line is exactly: [ACK " + ackTag + "] - then only what the command asks for, nothing else.";
+  if (!cmdNote) { cmdNote = "AUTHOR COMMAND " + ackTag + ". The message beginning with // is a command, not roleplay. The first line is exactly: [ACK " + ackTag + "] - then only what the command asks for, nothing else."; }
   if (cmd === "probe") { cmdNote = "AUTHOR COMMAND //probe. " + out.replace(/^\s+\[|\]$/g, ""); }
   if (cmd === "invalid") { cmdNote = "This is an author command, not roleplay. Reply with exactly: Команда не распознана"; }
   if (cmd === "tasks") { cmdNote = "AUTHOR COMMAND //tasks. Not a scene. Reply with exactly the lines the notes give - the task list, then an empty line, then the STATE line in [//]: # (...), which belongs to the reply - no [ACK] line, nothing else."; }
@@ -1683,4 +1683,4 @@ var _marks = ["\n\n[ENGINE BLOCK]", "\n\n[WORLD ENGINE", "\n\n[PAUSED BY THE AUT
 for (_mi = 0; _mi < _marks.length; _mi++) { _ix = _baseSc.indexOf(_marks[_mi]); if (_ix !== -1 && (_cut === -1 || _ix < _cut)) { _cut = _ix; } }
 if (_cut !== -1) { _baseSc = _baseSc.slice(0, _cut); }
 context.character.scenario = _baseSc + "\n\n[ENGINE BLOCK]\n[ENGINE MEMORY " + memNew + " - bookkeeping, ignore it]" + out;
-// END OF SCRIPT 2.0.15
+// END OF SCRIPT 2.0.16
