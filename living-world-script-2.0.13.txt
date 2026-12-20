@@ -866,7 +866,10 @@ function stateDice(S) {
     pG = Math.min(0.8, 0.2 + 0.08 * S.submission + 0.05 * Math.max(0, stN - 2) + (S.arousal >= 6 ? 0.1 : 0) + (new RegExp(trk, "i").test(S.kinks) ? 0.1 : 0));
     pF = Math.max(0.05, 0.4 - 0.07 * S.submission - 0.08 * tLv);
     r = rnd();
-    if (r < pG) { t.push("TRAINING ROLL, " + trk + ": it goes better than she can bear to admit. Write '" + trk + " level " + (tKp + 1 >= 3 && tLv < 5 ? (tLv + 1) + " 0/3' - the level rises." : tLv + " " + (tKp + 1) + "/3'.")); }
+    if (r < pG) {
+      var levelUpNow = tKp + 1 >= 3 && tLv < 5, skillLabelNow = trk === "mouth" ? "blowjob" : trk === "receiving" ? "receiving" : "anal";
+      t.push("TRAINING ROLL, " + trk + ": it goes better than she can bear to admit. Write '" + trk + " level " + (levelUpNow ? (tLv + 1) + " 0/3' - the level rises." : tLv + " " + (tKp + 1) + "/3'.") + (levelUpNow ? " PLAYER NOTIFICATION: after the scene prose and immediately before the STATE line, append this separate italic sentence with no numbers or level details: *Victoria's " + skillLabelNow + " skill has increased.*" : ""));
+    }
     else if (r < pG + pF) { t.push("TRAINING ROLL, " + trk + ": it does not work - her body will not, and it shows. She begs him to stop: not 'no', a bargain - she will practise alone and do it properly next time, and she means it. If he stops, 'practise " + trk + " alone @" + (S.h < 21 ? "22:00" : tomorrow + " 07:00") + "' goes on open; when it lands she really does it, ashamed, and it counts as progress +1. If he pushes on with haste or pain, it costs a level."); }
     else { t.push("TRAINING ROLL, " + trk + ": it goes exactly as her level allows. No progress."); }
     break;
