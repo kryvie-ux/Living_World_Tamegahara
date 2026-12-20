@@ -24,7 +24,7 @@
 // 1. RUNTIME CONFIGURATION
 // Versioning, deterministic/random rolls, and global calendar constants.
 // ---------------------------------------------------------------------------
-var SCRIPT_VERSION = "2.0.23";
+var SCRIPT_VERSION = "2.0.24";
 
 // Training-level narrative reference. Used by stateDice when a matching track is active.
 // Describes expression only; progression and level changes are handled elsewhere.
@@ -794,7 +794,7 @@ function activeActReplies() {
 function stateDice(S) {
   var d = [], t = [], wk = !/^s/i.test(S.day), stN = parseInt(S.stage, 10) || 0, together = !S.apart, wordsNow = false;
   var ACT_END_RX = /\b(?:stop the act|end the act|we(?:'re| are) done|pull(?:s|ed)? away from (?:her|you)|I pull away(?=\s*[.!?]*$)|step(?:s|ped)? back from (?:her|you)|I step back(?=\s*[.!?]*$)|walk(?:s|ed)? away from (?:her|you)|leave(?:s|d)? her|I stop(?=\s*[.!?]*$)|I let go(?: of (?:her|you))?(?=\s*[.!?]*$)|that's enough|enough for now|finish the scene)\b/i;
-  var ACT_EXPLICIT_RX = /\b(penetrat\w*\s+(?:her|you|vagina|pussy|ass)|fuck(?:s|ed|ing)?\s+(?:her|you|me|him)(?!\s+(?:up|over|off))|intercourse|masturbat\w*|handjob|blow ?job|deep ?throat|anal sex|vaginal sex|cunnilingus|rimming|oral sex|use your mouth|go down on (?:her|you)|put it inside (?:her|you)|put your cock|insert\w*\s+(?:your |his |my )?(?:cock|dick|penis|finger|toy)|finger\w*\s+(?:her|you)(?:'s)?\s+(?:pussy|vagina|ass|clit)|touch\w* her (pussy|clit|breasts?|nipples?)|rub\w* her (pussy|clit|breasts?|nipples?)|suck\w* (?:my |your |his )?(cock|dick|penis|me|him|it)|lick\w* (?:my |your |his )?(cock|dick|penis)|put (?:my|your|his) cock in (?:her|your) mouth)\b/i;
+  var ACT_EXPLICIT_RX = /\b(penetrat\w*\s+(?:her|you)(?!\s+(?:defenses|mind|security|career|argument|point))|penetrat\w*\s+(?:vagina|pussy|ass)|fuck(?:s|ed|ing)?\s+(?:her|you|me|him)(?!\s+(?:up|over|off|plan|plans|schedule|career|chances|life|mind))|intercourse|masturbat\w*|handjob|blow ?job|deep ?throat|anal sex|vaginal sex|cunnilingus|rimming|oral sex|use your mouth on (?:her|you|me|him)|go down on (?:her|you)|put it inside (?:her|you)|put your cock|insert\w*\s+(?:your |his |my )?(?:cock|dick|penis|finger|toy)\s+(?:into|in)\s+(?:her|you|pussy|vagina|ass|mouth)|finger\w*\s+(?:her|you)(?:'s)?\s+(?:pussy|vagina|ass|clit)|touch\w* her (pussy|clit|breasts?|nipples?)|rub\w* her (pussy|clit|breasts?|nipples?)|suck\w* (?:my |your |his )?(cock|dick|penis|me|him|it)|lick\w* (?:my |your |his )?(cock|dick|penis)|put (?:my|your|his) cock in (?:her|your) mouth)\b/i;
    var actWas = /^1$/.test(String(S.act || "0")), actStarted = !actWas && ACT_EXPLICIT_RX.test(lastMsg);
   var actEnding = actWas && (ACT_END_RX.test(lastMsg) || LEAVE.test(lastMsg)), actNow = actWas && !actEnding;
   if (actStarted) { actNow = true; }
@@ -1543,10 +1543,11 @@ function rulesFor(S) {
     return base.join("\n");
   }
   var stN = parseInt(S.stage, 10) || 0, pl = S.place.toLowerCase(), msg = lastMsg, out = [], i, r, k;
-  var sexy = S.arousal >= 4 || /\b(suck|lick|fuck|cock|kneel|knees|bend over|spread|naked|strip|cum|come for|inside you|breast|nipple|ass|thigh|between your)\b/i.test(msg);
+  var sexy = S.arousal >= 4 || /\b(suck|lick|fuck|cock|kneel|knees|bend over|spread|naked|strip|cum|come for|inside you|breast|nipple|ass|thigh|between your)\b/i.test(msg);  var ticketContext = [S.f.open, S.f.issues, S.f.evidence, S.f.requests, S.f.vknows, S.f.knows].join(" ");
+  if (cmd !== "scene") { ticketContext += " " + lastBotText() + " " + lastMsg; }
   var cond = {
     "HIM, fixed facts": !S.apart,
-    "THE MONDAY TICKET": stN === 0 && /\b(port|self-check|diagnostic|cab|taxi|wrist shunt|malware scan|monday ticket)\b/i.test([S.f.open, S.f.issues, S.f.evidence, S.f.requests, S.f.vknows, S.f.knows, lastBotText(), lastMsg].join(" ")),
+    "THE MONDAY TICKET": stN === 0 && /\b(port|self-check|diagnostic|cab|taxi|wrist shunt|malware scan|monday ticket)\b/i.test(ticketContext),
     "HIS ACTIONS": !S.apart,
     "WET": !/^\s*nothing/i.test(String(S.f["on her"] || "nothing")) || /\b(rain|wet|water|shower|bath|pool|spill|sweat|tears|cry)\b/i.test(msg) || sexy,
     "TASKS": S.apart || sexy || /task:|train|refused/i.test(String(S.f.open || "")) || ordGiven(msg).length > 0,
