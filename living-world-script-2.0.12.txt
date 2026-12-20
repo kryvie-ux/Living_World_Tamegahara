@@ -1402,7 +1402,8 @@ function buildAct(filter, stForce) {
     " | training: general level " + rint(0, 1) + " 0/3, mouth level " + rint(0, 2) + " " + rint(0, 2) + "/3, receiving level " + rint(0, 1) + " " + rint(0, 2) + "/3, anal level " + rint(0, 1) + " 0/3" +
     " | kinks: " + kink + " | latent: " + lat.join(", ") + " | done: " + (st >= 4 ? "spanking x" + rint(1, 4) : "none") + " | on her: nothing" +
     " | tension: " + rint(3, 6) + "/10 | arousal: " + rint(2, 4) + " | open: none | cycle: " + cyc +
-    " | pos: " + pl.pos + " | hpos: " + pl.hpos + " | room: " + (/office/.test(pl.p) ? "door closed, partition " + (rnd() < 0.5 ? "tinted" : "clear") : "-") + " | away: 0 | daynum: " + dn + " | habit: " + (orders === "none" ? "none yet" : orders) + " | intr: 0";
+    " | pos: " + pl.pos + " | hpos: " + pl.hpos + " | room: " + (/office/.test(pl.p) ? "door closed, partition " + (rnd() < 0.5 ? "tinted" : "clear") : "-") + " | away: 0 | daynum: " + dn + " | habit: " + (orders === "none" ? "none yet" : orders) + " | intr: 0" +
+     " | contraception: condoms 0 drawer, pill none, risk none, crisis none, implant none | vknow: condoms unchecked, missing unknown, thief unknown | aftermath: none | purchases: none | suspicion: Dave 0 | requests: none";
   return { line: line, near: pl.near, cov: placeIs(pl.p, COVERED) };
 }
 
