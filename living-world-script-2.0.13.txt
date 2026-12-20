@@ -1538,7 +1538,7 @@ function rulesFor(S) {
 var newestTxt = lastMsg.replace(/\s+/g, " ").replace(/"/g, "'").slice(0, 80) + (lastMsg.length > 80 ? "..." : "");
 var newestLine = "THE NEWEST MESSAGE from the technician, the only one you answer now, begins: \"" + newestTxt + "\". Everything before it is already answered.";
 // [6D] Build the model-facing reasoning and scene instructions.
-var THINK = "HOW TO THINK, in your thinking only: a plan of at most eight short lines - what the newest message is, where everyone is, what she wants and what she does instead. When the plan is done, start writing at once, beginning with the scene header; the first draft is the reply. The scene itself is written once, after the thinking.";
+var THINK = "Read the newest message and the engine's current STATE once. Apply the supplied changes without recalculating them. Write the scene directly; do not produce a plan, analysis, intermediate draft, or intermediate STATE. Write the scene once and finish with exactly one updated STATE line.";
 var top = [];   // goes first, and into the personality as THIS TURN
 var dice = [];  // conditional rolls
 var out = "";   // the scenario block
