@@ -1463,7 +1463,7 @@ function fragment(r, S, stN, sexy, msg) {
 function rulesFor(S) {
   if (!S) { return RULEBOOK; }
   var stN = parseInt(S.stage, 10) || 0, pl = S.place.toLowerCase(), msg = lastMsg, out = [], i, r, k;
-  var sexy = S.arousal >= 4 || /\b(suck|lick|fuck|cock|kneel|knees|bend over|spread|naked|strip|cum|come for|inside you|breast|nipple|ass|thigh|between your)\b/i.test(msg);
+  var sexy = S.arousal >= 4 || /\b(suck|lick|fuck|cock|kneel|knees|bend over|spread|naked|strip|cum|come|came|finish|finished|ejaculat\w*|orgasm|climax|inside (?:you|her)|breast|nipple|ass|thigh|between your|finger|fingering|touch|rub|stroke|penetrat\w*|vaginal|anal|oral)\b/i.test(msg);
   var cond = {
     "HIM, fixed facts": !S.apart,
     "THE MONDAY TICKET": stN === 0,
@@ -1480,8 +1480,8 @@ function rulesFor(S) {
     "THE BUTTON": !S.apart && herOffice(S.place),
     "AROUSAL": stN >= 2 || sexy || S.arousal > 0 || String(S.act || "0") === "1",
     "KINKS": stN >= 0,
-    "CONTRACEPTION": /danger|after|implant|pregnan|condom|pill|contraception|hospital/i.test(String(S.cycle) + " " + String(S.f.contraception || "") + " " + msg) || !/^none/i.test(String(S.f.requests || "none")),
-    "AFTERMATH": sexy || !/^none/i.test(String(S.f.aftermath || "none")),
+    "CONTRACEPTION": true,
+    "AFTERMATH": sexy || String(S.act || "0") === "1" || !/^none/i.test(String(S.f.aftermath || "none")),
     "PURCHASES": /buy|bought|purchase|order|shop|pharmacy|condom|pill|food|clothes/i.test(msg) || !/^none/i.test(String(S.f.purchases || "none")),
     "REQUESTS": !/^none/i.test(String(S.f.requests || "none")) || /buy|order|purchase|pharmacy|condom|pill/i.test(msg),
     "INTERRUPTIONS": S.arousal >= 4 || String(S.act || "0") === "1" || !/^0/.test(S.intr) || sexy,
