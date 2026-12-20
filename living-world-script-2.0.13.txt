@@ -1400,7 +1400,7 @@ function randomActTime(range) {
 function buildAct() {
   var pl = pick(ACT_PLACES), scene = actSceneFor(pl.p), dnPool = [], i, dn, day, mo, tm;
   for (i = 1; i <= 365; i++) {
-    if (pl.d.indexOf(DAYS[(i - 1) % 7]) !== -1) { dnPool.push(i); }
+    if (pl.d.join("|").toLowerCase().indexOf(DAYS[(i - 1) % 7]) !== -1) { dnPool.push(i); }
   }
   dn = dnPool[rint(0, dnPool.length - 1)];
   day = capw(DAYS[(dn - 1) % 7]);
@@ -1558,22 +1558,10 @@ if (story) {
   for (ap = chatL.length - 1; ap >= 0; ap--) {
     var apm = chatL[ap] && chatL[ap].message ? String(chatL[ap].message) : "";
     if (apm === lastMsg) { continue; }
-    if (/^\s*\/\/act\b/i.test(apm)) { actPrev = apm; break; }
+    if (/^\s*\/\/act\s*$/i.test(apm)) { actPrev = apm; break; }
   }
-  if (actPrev) {
-    var apSeed = actPrev.match(/\bseed\s*(\d+)/i), apNote = "";
-    if (apSeed) {
-      var keepSeed = SEED; SEED = parseInt(apSeed[1], 10) % 2147483646 || 1;
-      var apSt = actPrev.match(/\bstage\s*([345])\b/i);
-      var apAct = buildAct(actPrev.replace(/^\s*\/\/act\s*/i, "").toLowerCase().replace(/\bseed\s*\d+/, "").replace(/\bstage\s*\d\b/, "").replace(/^\s+|\s+$/g, ""), apSt ? parseInt(apSt[1], 10) : 0);
-      SEED = keepSeed;
-      apNote = " The act began with this STATE; if your reply to it has no STATE line, start from this one: " + apAct.line.replace(/^STATE: /, "");
-      var apState = parseState(apAct.line.replace(/\(/g, "[").replace(/\)/g, "]"));
-    }
-    top.push("WHERE THE STORY IS: in the scene the author opened with " + actPrev.replace(/\s+/g, " ").slice(0, 40) + ". His message continues that scene. Everything before that command is over and never resumes." + apNote);
-  }
+  if (actPrev) { top.push("WHERE THE STORY IS: the author opened a random scene with //act. His message continues that scene. Everything before that command is over and never resumes."); }
   var S = readBotState();
-  if (!S && typeof apState === "object" && apState) { S = apState; normWho(S); }
   if (S) {
     CUR_STAGE = parseInt(S.stage, 10) || 0; CUR_S = S;
     var sd = stateDice(S); top = firstFacts(top.concat(sd.top)); dice = dice.concat(budget(sd.dice)); exactDice = true;
@@ -1672,7 +1660,7 @@ if (cmd === "tasks") {
   out = "\n\n[TASKS, from the author. Not a scene: no header, no Victoria, no new events. Reply with exactly these lines and nothing else:\n" + (TSs ? tasksList(TSs) : "**Current tasks**\n- no STATE found") + (TSl ? "\n\n" + TSl : "") + "\n]";
 }
 if (cmd === "help") {
-  out = "\n\n[HELP, from the author. Not a scene. Reply with this list exactly as written, nothing else:\n//help - this list\n//probe - is the script alive, which version, what it can see\n//act - start a fully random scene, date/time, season and stage
+  out = "\n\n[HELP, from the author. Not a scene. Reply with this list exactly as written, nothing else:\n//help - this list\n//probe - is the script alive, which version, what it can see\n//act - start a fully random scene, date/time, season and stage\n//tasks - what is open for you: your aims, Victoria's location, timed tasks and unresolved issues\n//resync - rebuild the STATE from the story, in the current format\n//chronicle - new lines for Chat Memory since the last time\n//chronicle compress - condense Chat Memory, keeping every ! line\n//chapter - the latest scene as a novel chapter\n//chapter day - the whole current story day as a chapter\n//chapter more - continue a chapter that was cut off\nOOC ... - pause the roleplay; continue roleplay (or: \u043f\u0440\u043e\u0434\u043e\u043b\u0436\u0430\u0435\u043c \u0440\u043e\u043b\u0435\u043f\u043b\u0435\u0439) - resume]";
 }
 if (cmd === "resync") {
   var RSs = readBotState(), RSl = "";
