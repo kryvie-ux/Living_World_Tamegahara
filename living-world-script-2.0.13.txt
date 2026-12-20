@@ -24,7 +24,7 @@
 // 1. RUNTIME CONFIGURATION
 // Versioning, deterministic/random rolls, and global calendar constants.
 // ---------------------------------------------------------------------------
-var SCRIPT_VERSION = "2.0.14";
+var SCRIPT_VERSION = "2.0.15";
 
 // Training-level narrative reference. Used by stateDice when a matching track is active.
 // Describes expression only; progression and level changes are handled elsewhere.
@@ -306,21 +306,6 @@ var WEEK_EVENTS = [
   { w: 2, t: "a family dinner: Dave, Kaito and Rin at the same table", d: "Sat", hm: "19:30" },
   { w: 1, t: "a board offsite at a hotel in the hills, overnight", d: "Fri", hm: "15:00" },
   { w: 2, t: "her routine renewal appointment at Meridian, already postponed twice", d: "Thu", hm: "12:30" }
-];
-var ACT_PLACES = [
-  { w: 3, p: "her office", d: ["Tue", "Wed", "Thu"], t: ["12:00", "20:30"], near: "Mei gone home, the floor half empty", pos: "against the edge of her desk, facing him", hpos: "one step in front of her, between her and the door" },
-  { w: 2, p: "conference room B on 91", d: ["Mon", "Wed", "Thu"], t: ["17:30", "20:30"], near: "the next booking at 19:00, voices in the corridor", pos: "standing at the end of the long table", hpos: "by the door he has just locked" },
-  { w: 2, p: "supply closet at the end of the hall on 91", d: ["Tue", "Thu", "Fri"], t: ["10:00", "18:00"], near: "the whole floor at work behind one thin door", pos: "back against the shelves, folders at her shoulder", hpos: "close in front of her, the door behind him" },
-  { w: 2, p: "stairwell between 88 and 89", d: ["Wed", "Fri"], t: ["16:00", "21:00"], near: "the fire doors bang somewhere above now and then", pos: "against the cold wall on the landing", hpos: "one step below her, so their eyes are level" },
-  { w: 2, p: "limo, parked in the tower garage", d: ["Thu", "Fri"], t: ["17:30", "23:30"], near: "the driver behind the partition, the intercom off", pos: "on the back seat, against the far door", hpos: "on the seat beside her, turned toward her" },
-  { w: 2, p: "penthouse bathroom", d: ["Wed", "Sat"], t: ["21:00", "02:00"], near: "Dave asleep down the hall", pos: "against the marble counter, the tap running", hpos: "behind her, in the mirror" },
-  { w: 2, p: "hotel suite after the gala", d: ["Thu"], t: ["20:00", "01:00"], near: "the party still going two floors down", pos: "just inside the door, still in her coat", hpos: "in front of her, his back to the window" },
-  { w: 2, p: "nightclub restroom in the lower city", d: ["Fri", "Sat"], t: ["22:00", "03:00"], near: "music through the wall, women coming and going outside the stall", pos: "inside the last stall, back to the partition", hpos: "in the stall with her, the latch shut" },
-  { w: 1, p: "alley behind a noodle bar in the lower city", d: ["Fri"], t: ["20:00", "02:00"], near: "the street fifteen metres away, people passing the end of the alley", pos: "against the wet wall under a hard-light sign", hpos: "in front of her, shielding her from the street" },
-  { w: 2, p: "sub-level 3 racks", d: ["Tue", "Wed"], t: ["13:00", "23:00"], near: "another technician somewhere in the next aisles", pos: "against a rack, cold air at her back", hpos: "in front of her in the narrow aisle" },
-  { w: 1, p: "elevator, stopped between floors", d: ["Mon", "Thu"], t: ["18:00", "23:00"], near: "the service panel that can crackle at any moment", pos: "against the mirrored wall", hpos: "between her and the doors" },
-  { w: 1, p: "boutique fitting room in the upper sector", d: ["Sat"], t: ["12:00", "19:00"], near: "the saleswoman just outside the curtain", pos: "facing the mirror in a dress she has not paid for", hpos: "behind her in the narrow cubicle" },
-  { w: 1, p: "parked car in the lower city", d: ["Fri"], t: ["20:00", "02:00"], near: "a police drone somewhere over the next street", pos: "in the passenger seat, the seat pushed back", hpos: "in the driver's seat, turned to her" }
 ];
 function kinkChance(n) { return n <= 1 ? 0.03 : n <= 3 ? 0.05 : n <= 5 ? 0.10 : n <= 10 ? 0.18 : n <= 15 ? 0.28 : n <= 20 ? 0.40 : 0.50; }
 function arrival(s, msg) {
@@ -1368,72 +1353,41 @@ var TOWER = /sub-level|server|rack|corridor|elevator|lobby|floor|ticket|tower|\b
 // ---------------------------------------------------------------------------
 // 6. PER-TURN ORCHESTRATION
 // ---------------------------------------------------------------------------
-// [6A] Build a random starting STATE for //act.
-// --- //act: random scene, date, time, season and stage ---
-var ACT_SCENES = [
-  { id: "work", label: "workplace", rx: /her office|conference room|supply closet|stairwell|sub-level|elevator/i, prompt: "Tower routines, access rules and colleagues matter." },
-  { id: "private", label: "private", rx: /penthouse bathroom|hotel suite|parked car|limo/i, prompt: "Establish why they are alone and what limits that privacy." },
-  { id: "public", label: "public or semi-public", rx: /nightclub restroom|alley|boutique fitting room|elevator/i, prompt: "Sightlines, passing people and the risk of being noticed matter." },
-  { id: "social", label: "social occasion", rx: /hotel suite|nightclub|boutique fitting room|limo/i, prompt: "Retain the obligations and context of the social occasion." },
-  { id: "transit", label: "in transit", rx: /limo|elevator|stairwell|parked car/i, prompt: "Movement or a temporary stop is central." }
+// [6A] Random-scene command: one compact, self-contained generator.
+var ACT_STARTS = [
+  { p: "her office", near: "the office floor is quiet; Mei may still be nearby", pos: "beside her desk, papers within reach", hpos: "near the office door, facing her" },
+  { p: "conference room B on 91", near: "voices pass occasionally in the corridor", pos: "at the end of the conference table", hpos: "beside the closed conference-room door" },
+  { p: "supply closet on 91", near: "the working floor is just beyond the thin door", pos: "between the shelves and the open space", hpos: "just inside the doorway" },
+  { p: "stairwell between 88 and 89", near: "the fire doors echo somewhere above", pos: "on the landing beside the railing", hpos: "one step below her on the stairs" },
+  { p: "limo in the tower garage", near: "the driver is behind the privacy partition", pos: "on the rear seat beside the window", hpos: "on the opposite rear seat" },
+  { p: "penthouse living room", near: "the rest of the apartment is quiet", pos: "beside the low table in the living room", hpos: "near the windows overlooking the city" },
+  { p: "hotel suite after an event", near: "the event continues elsewhere in the hotel", pos: "just inside the suite, coat still on", hpos: "near the suite entrance" },
+  { p: "nightclub lounge in the lower city", near: "music and conversation carry from the crowded room", pos: "at the end of a low lounge sofa", hpos: "beside the sofa, facing her" },
+  { p: "street market in the lower city", near: "vendors and late shoppers move around them", pos: "beside a closed market stall", hpos: "a few steps away in the foot traffic" },
+  { p: "sub-level 3 server aisle", near: "fans hum and another technician may be working nearby", pos: "beside the server rack access panel", hpos: "in the aisle facing her" },
+  { p: "elevator between floors", near: "the elevator is temporarily stopped between floors", pos: "beside the mirrored wall", hpos: "near the control panel" },
+  { p: "boutique fitting room in the upper sector", near: "the sales assistant is just outside the curtain", pos: "facing the fitting-room mirror", hpos: "just inside the fitting room entrance" }
 ];
-function actSceneFor(place) {
-  var i;
-  for (i = 0; i < ACT_SCENES.length; i++) { if (ACT_SCENES[i].rx.test(place)) { return ACT_SCENES[i]; } }
-  return ACT_SCENES[0];
-}
-function randomActTime(range) {
-  var a = range[0].split(":"), b = range[1].split(":");
-  var start = parseInt(a[0], 10) * 60 + parseInt(a[1], 10);
-  var end = parseInt(b[0], 10) * 60 + parseInt(b[1], 10);
-  if (end < start) { end += 1440; }
-  var mins = rint(start, end) % 1440;
-  return (mins / 60 < 10 ? "0" : "") + Math.floor(mins / 60) + ":" + (mins % 60 < 10 ? "0" : "") + (mins % 60);
-}
 function buildAct() {
-  var pl = pick(ACT_PLACES), scene = actSceneFor(pl.p), dnPool = [], i, dn, day, mo, tm;
-  for (i = 1; i <= 365; i++) {
-    if (pl.d.join("|").toLowerCase().indexOf(DAYS[(i - 1) % 7]) !== -1) { dnPool.push(i); }
-  }
-  dn = dnPool[rint(0, dnPool.length - 1)];
-  day = capw(DAYS[(dn - 1) % 7]);
-  mo = dateOf(dn).m;
-  tm = randomActTime(pl.t);
-  var st = rint(3, 5), sub = st === 3 ? 2 : 3;
-  var baldr = st === 5 ? rint(2, 6) + " days" : "on";
-  var evening = /gala|nightclub|hotel|boutique/.test(pl.p);
-  var orders = st === 3 ? (rnd() < 0.5 ? "none" : "stockings instead of tights") : st === 4 ? "stockings instead of tights; skirts to mid-thigh or shorter; top two buttons open" : "stockings instead of tights; skirts to mid-thigh or shorter; top two buttons open; no bra";
-  var wears;
-  if (evening) {
-    wears = (st === 3 ? "black evening dress to the knee" : "black evening dress to mid-thigh" + (st === 5 ? ", no bra under it" : "")) + (orders === "none" ? ", sheer black tights" : ", sheer black stockings") + ", black stilettos, hair up, a long coat";
-  } else if (orders === "none") {
-    wears = "charcoal blazer, ivory high-neck silk blouse, charcoal pencil skirt to the knee, black opaque tights, black stilettos, hair up";
-  } else if (st === 3) {
-    wears = "charcoal blazer, ivory high-neck silk blouse, charcoal pencil skirt to the knee, sheer black stockings, black stilettos, hair up";
-  } else {
-    wears = "black blazer, ivory silk blouse with the top two buttons open" + (st === 5 ? " and nothing under it" : "") + ", black pencil skirt to mid-thigh, sheer black stockings with a garter belt, black stilettos, hair up";
-  }
-  var cr = rnd(), cyc = cr < 0.25 ? "dangerous day " + rint(1, 3) : cr < 0.5 ? "after " + rint(1, 3) : "safe day " + rint(2, 20);
-  var kink = "exhibitionism, praise, stockings, competence, women";
-  var historyPrompt = st === 3
-    ? "They have met repeatedly and at least one sexual encounter has already happened; this is not their first."
-    : st === 4
-      ? "They have met repeatedly and had more than one sexual encounter; do not reset their history."
-      : "This is an established relationship with prior sexual encounters, not a first-time situation.";
-  var line = "STATE: " + day + " " + tm + " | " + pl.p + " | " + seasonWeather(mo, "") + " | together | capsule " + baldr + " | stage " + st + " | submission " + sub + " | bi 0" +
-    " | tension: " + rint(3, 6) + "/10 | arousal: " + rint(2, 4) + " | act: 0 | orgasms: 0 | stim: none" +
-    " | wears: " + wears + " | changed: nothing | face: " + (evening ? "evening makeup, fresh" : "work makeup, fresh") + " | orders: none | habit: " + (orders === "none" ? "none yet" : orders) +
-    " | pos: " + pl.pos + " | hpos: " + pl.hpos + " | room: " + (/office/.test(pl.p) ? "door closed, partition " + (rnd() < 0.5 ? "tinted" : "clear") : "-") + " | open: none" +
-    " | knows: nobody | lies: none | evidence: none | rin: none | name: known (heard) | call: none | on her: nothing" +
-    " | cycle: " + cyc + " | away: 0 | daynum: " + dn + " | intr: 0" +
+  var pl = pick(ACT_STARTS), dn = rint(1, 365), dt = dateOf(dn), day = capw(DAYS[(dn - 1) % 7]);
+  var mins = rint(7 * 60, 22 * 60), tm = (Math.floor(mins / 60) < 10 ? "0" : "") + Math.floor(mins / 60) + ":" + (mins % 60 < 10 ? "0" : "") + (mins % 60);
+  var st = rint(0, 5), sub = st < 2 ? rint(0, 2) : rint(1, 5), season = SEASON[dt.m];
+  var baldr = st < 5 ? "on" : rint(2, 6) + " days";
+  var wear = st >= 4 ? "black blazer, ivory silk blouse, black pencil skirt, sheer black stockings, black stilettos" : "charcoal blazer, ivory blouse, charcoal pencil skirt, black tights, black stilettos";
+  var line = "STATE: " + day + " " + tm + " | " + pl.p + " | " + seasonWeather(dt.m, "") +
+    " | together | capsule " + baldr + " | stage " + st + " | submission " + sub + " | bi 0" +
+    " | tension: " + rint(0, 6) + "/10 | arousal: 0 | act: 0 | orgasms: 0 | stim: none" +
+    " | wears: " + wear + " | changed: nothing | face: work makeup, fresh | orders: none | habit: none yet" +
+    " | pos: " + pl.pos + " | hpos: " + pl.hpos + " | room: " + (/office|conference room/.test(pl.p) ? "door closed, partition clear" : "-") +
+    " | open: none | knows: nobody | lies: none | evidence: none | rin: none | name: known (heard) | call: none | on her: nothing" +
+    " | cycle: safe day " + rint(1, 20) + " | away: 0 | daynum: " + dn + " | intr: 0" +
     " | training: general level 0, mouth level 0 0/3, receiving level 0 0/3, anal level 0 0/3" +
-    " | kinks: " + kink + " | latent: nipples | done: none" +
+    " | kinks: exhibitionism, praise, stockings, competence, women | latent: nipples | done: none" +
     " | contraception: condoms=0@none, pill=0, pill_taken=0, deadline=none, implant=none, crisis=none, hospital=0" +
     " | aftermath: oral=none, external=none, vaginal=none, anal=none, cleanup=none, leakage=none, plug=0" +
     " | purchases: none | requests: none | issues: none | suspicion: dave=0, others=none | vknows: condoms=unchecked, residue=unnoticed";
-  return { line: line, near: pl.near, cov: placeIs(pl.p, COVERED), scene: scene, season: SEASON[mo].n + " (" + SEASON[mo].t + ")", history: historyPrompt };
+  return { line: line, near: pl.near, season: season.n + " (" + season.t + ")" };
 }
-
 // [6B] Read the current message, chat context, prior STATE, and engine memory.
 // [6B] Read the current message, chat context, prior STATE, and engine memory.
 // --- this turn ---
@@ -1534,7 +1488,7 @@ var cmdNote = "";
 var withRules = false;
 var CUR_STAGE = 0, CUR_S = null;
 var exactDice = false;
-var actPrompt = "";
+
 
 if (story) {
   withRules = true;
@@ -1548,14 +1502,7 @@ if (story) {
   }
   if (stallN >= 1 && isStall(lastMsg)) { top.push("STALL: he has given her nothing several times running. This reply holds one concrete step of hers - a call made, a file pulled, a person spoken to, a place gone to - and the world moves too. Bracing and thinking are not steps."); }
 
-  var actPrev = "", ap;
-  for (ap = chatL.length - 1; ap >= 0; ap--) {
-    var apm = chatL[ap] && chatL[ap].message ? String(chatL[ap].message) : "";
-    if (apm === lastMsg) { continue; }
-    if (/^\s*\/\/act\s*$/i.test(apm)) { actPrev = apm; break; }
-  }
-  if (actPrev) { top.push("WHERE THE STORY IS: the author opened a random scene with //act. His message continues that scene. Everything before that command is over and never resumes."); }
-  var S = readBotState();
+var S = readBotState();
   if (S) {
     CUR_STAGE = parseInt(S.stage, 10) || 0; CUR_S = S;
     var sd = stateDice(S); top = firstFacts(top.concat(sd.top)); dice = dice.concat(budget(sd.dice)); exactDice = true;
@@ -1632,7 +1579,7 @@ if (isCmd && !cmd) {
 }
 var ackTag = cmd ? "//" + cmd : "";
 var cmdTail = lastMsg.replace(/^\s*\/\/\s*[a-z]+\b/i, "").replace(/^\s+|\s+$/g, "");
-var validTail = cmd === "chapter" ? /^(day|more)?$/i.test(cmdTail) : cmd === "chronicle" ? /^(compress)?$/i.test(cmdTail) : cmd === "act" ? !cmdTail : !cmdTail;
+var validTail = cmd === "chapter" ? /^(day|more)?$/i.test(cmdTail) : cmd === "chronicle" ? /^(compress)?$/i.test(cmdTail) : !cmdTail;
 if (cmd && cmdTail && !validTail) {
   cmd = "invalid";
   ackTag = "";
@@ -1640,28 +1587,20 @@ if (cmd && cmdTail && !validTail) {
   cmdNote = "This is an author command, not roleplay. Reply with exactly: Команда не распознана";
 }
 if (cmd === "act") {
-  var rawAct = lastMsg.replace(/^\s*\/\/\s*act\s*/i, "").replace(/^\s+|\s+$/g, "");
-  if (rawAct) {
-    cmd = "invalid";
-    out = "\n\n[AUTHOR COMMAND. Reply with exactly this text and nothing else: Команда не распознана]";
-    cmdNote = "This is an author command, not roleplay. Reply with exactly: Команда не распознана";
-    ackTag = "";
-  } else {
-    var act = buildAct();
-    ackTag = "//act";
-    var actS = parseState(act.line.replace(/\(/g, "[").replace(/\)/g, "]"));
-    if (actS) { CUR_STAGE = parseInt(actS.stage, 10) || CUR_STAGE; CUR_S = actS; }
-    withRules = true;
-    actPrompt = "SCENE JUMP. ABSOLUTE RESET: discard the entire previous scene and every STATE in chat history. The following is the only current scene and the only valid starting STATE. Do not continue the previous location, time, clothing, positions, stage or events. " + act.history + " SCENE TYPE: " + act.scene.label + ". " + act.scene.prompt + " SEASON: " + act.season + ". Around them: " + act.near + "." + (act.cov ? " No sky reaches this place: no daylight and no weather in it." : "") + " Begin this new scene in the first second. The technician has done nothing yet: he is at the position specified in hpos, present and noticed, but has not acted, spoken or touched her. Do not invent a sexual act or treat this command as an instruction to initiate one. Establish only the situation, her immediate objective and first response. The final line must reproduce this exact new STATE, changing only details actually established in the scene: [//]: # (" + act.line + ")";
-    out += "\n" + actPrompt;
-  }
+  var act = buildAct();
+  var actS = parseState(act.line.replace(/\(/g, "[").replace(/\)/g, "]"));
+  if (actS) { CUR_STAGE = parseInt(actS.stage, 10) || 0; CUR_S = actS; }
+  withRules = true;
+  out = "\n\n[NEW RANDOM SCENE. Start from this STATE, not from the previous scene. Use its place, date, time, season and stage. Establish a plausible immediate situation and Victoria's first response. The command itself is not an action by Alex. End with exactly one updated STATE line.\n" +
+    "SETTING: " + act.near + " Season: " + act.season + ".\n[//]: # (" + act.line.replace(/\(/g, "[").replace(/\)/g, "]") + ")]";
+  cmdNote = "AUTHOR COMMAND //act. Start a new random scene using the new STATE supplied in the scenario. Do not continue the previous scene. Write directly and finish with one updated STATE line.";
 }
 if (cmd === "tasks") {
   var TSs = readBotState(), TSl = rawStateLine();
   out = "\n\n[TASKS, from the author. Not a scene: no header, no Victoria, no new events. Reply with exactly these lines and nothing else:\n" + (TSs ? tasksList(TSs) : "**Current tasks**\n- no STATE found") + (TSl ? "\n\n" + TSl : "") + "\n]";
 }
 if (cmd === "help") {
-  out = "\n\n[HELP, from the author. Not a scene. Reply with this list exactly as written, nothing else:\n//help - this list\n//probe - is the script alive, which version, what it can see\n//act - start a fully random scene, date/time, season and stage\n//tasks - what is open for you: your aims, Victoria's location, timed tasks and unresolved issues\n//resync - rebuild the STATE from the story, in the current format\n//chronicle - new lines for Chat Memory since the last time\n//chronicle compress - condense Chat Memory, keeping every ! line\n//chapter - the latest scene as a novel chapter\n//chapter day - the whole current story day as a chapter\n//chapter more - continue a chapter that was cut off\nOOC ... - pause the roleplay; continue roleplay (or: \u043f\u0440\u043e\u0434\u043e\u043b\u0436\u0430\u0435\u043c \u0440\u043e\u043b\u0435\u043f\u043b\u0435\u0439) - resume]";
+  out = "\n\n[HELP, from the author. Not a scene. Reply with this list exactly as written, nothing else:\n//help - this list\n//act - start a random scene with random date, time, season and stage\n//probe - is the script alive, which version, what it can see\n//act - start a fully random scene, date/time, season and stage\n//tasks - what is open for you: your aims, Victoria's location, timed tasks and unresolved issues\n//resync - rebuild the STATE from the story, in the current format\n//chronicle - new lines for Chat Memory since the last time\n//chronicle compress - condense Chat Memory, keeping every ! line\n//chapter - the latest scene as a novel chapter\n//chapter day - the whole current story day as a chapter\n//chapter more - continue a chapter that was cut off\nOOC ... - pause the roleplay; continue roleplay (or: \u043f\u0440\u043e\u0434\u043e\u043b\u0436\u0430\u0435\u043c \u0440\u043e\u043b\u0435\u043f\u043b\u0435\u0439) - resume]";
 }
 if (cmd === "resync") {
   var RSs = readBotState(), RSl = "";
@@ -1703,9 +1642,7 @@ if (cmd === "probe") {
 // --- assemble ---
 var block = "\n\n[WORLD ENGINE " + SCRIPT_VERSION + ". Obey silently, never mention it.]\n" + (cmd ? "AUTHOR COMMAND: the // message is a command, not dialogue or an action." : newestLine);
 if (!cmd) { block += "\nThe notes for this turn are in the THIS TURN block of the character notes."; }
-if (cmd === "act") {
-  cmdNote = "AUTHOR COMMAND //act. COMMAND PRIORITY: the // command stops roleplay processing and replaces the scene. Do not interpret //act as a sexual action, an instruction to initiate sex, or an action performed by Alex. Do not use any earlier scene or STATE from chat history. Use this exact newly generated STATE as the sole source of truth: " + (act ? act.line : "ERROR: no new STATE generated") + ". " + actPrompt + " Output only the new scene prose followed by exactly one updated STATE line. No planning, analysis, <think>, recap, old-scene continuation, or extra STATE.";
-  out = block + out;
+if (cmd === "act") { out = block + out; }
 } else if (cmd === "size") {
   out = block;
 } else if (cmd) {
@@ -1716,7 +1653,7 @@ if (cmd === "act") {
 } else if (!paused) {
   out = block + out;
 }
-if (withRules) { out += "\n\n" + rulesFor(cmd === "act" ? CUR_S : cmd ? null : CUR_S); }
+if (withRules) { out += "\n\n" + rulesFor(cmd ? (cmd === "act" ? CUR_S : null) : CUR_S); }
 if (cmd === "size") {
   var headW = ["APPLE", "RIVER", "COPPER", "LANTERN"][Math.floor(Math.random() * 4)], tailW = "TAIL" + out.length + SCRIPT_VERSION;
   out = out.replace("Obey silently, never mention it.]", "Obey silently, never mention it.] Size test word one: " + headW + ".") + "\nSize test word two: " + tailW + ".";
@@ -1746,4 +1683,4 @@ var _marks = ["\n\n[ENGINE BLOCK]", "\n\n[WORLD ENGINE", "\n\n[PAUSED BY THE AUT
 for (_mi = 0; _mi < _marks.length; _mi++) { _ix = _baseSc.indexOf(_marks[_mi]); if (_ix !== -1 && (_cut === -1 || _ix < _cut)) { _cut = _ix; } }
 if (_cut !== -1) { _baseSc = _baseSc.slice(0, _cut); }
 context.character.scenario = _baseSc + "\n\n[ENGINE BLOCK]\n[ENGINE MEMORY " + memNew + " - bookkeeping, ignore it]" + out;
-// END OF SCRIPT 2.0.13
+// END OF SCRIPT 2.0.15
