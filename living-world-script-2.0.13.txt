@@ -24,7 +24,7 @@
 // 1. RUNTIME CONFIGURATION
 // Versioning, deterministic/random rolls, and global calendar constants.
 // ---------------------------------------------------------------------------
-var SCRIPT_VERSION = "2.0.16";
+var SCRIPT_VERSION = "2.0.17";
 
 // Training-level narrative reference. Used by stateDice when a matching track is active.
 // Describes expression only; progression and level changes are handled elsewhere.
@@ -508,7 +508,7 @@ function botStates(n) {
   for (i = chatL.length - 1; i >= 0 && out.length < n; i--) {
     m = chatL[i];
     if (!m || !m.message || String(m.message) === lastMsg) { continue; }
-    if (m.is_bot !== undefined && !isBotMsg(m)) { if (/^\s*\/\/\s*act\b/i.test(String(m.message))) { break; } continue; }
+    if (m.is_bot !== undefined && !isBotMsg(m)) { continue; }
     p = parseState(m.message);
     if (p) { out.push({ p: p, txt: String(m.message) }); }
   }
@@ -694,7 +694,7 @@ function readBotState() {
   for (i = chatL.length - 1; i >= 0; i--) {
     m = chatL[i];
     if (!m || !m.message || String(m.message) === lastMsg) { continue; }
-    if (m.is_bot !== undefined && !isBotMsg(m)) { if (/^\s*\/\/\s*act\b/i.test(String(m.message))) { return null; } continue; }
+    if (m.is_bot !== undefined && !isBotMsg(m)) { continue; }
     s = parseState(m.message);
     if (s) { stageLock(s); normWho(s); return s; }
   }
@@ -1600,7 +1600,7 @@ if (cmd === "tasks") {
   out = "\n\n[TASKS, from the author. Not a scene: no header, no Victoria, no new events. Reply with exactly these lines and nothing else:\n" + (TSs ? tasksList(TSs) : "**Current tasks**\n- no STATE found") + (TSl ? "\n\n" + TSl : "") + "\n]";
 }
 if (cmd === "help") {
-  out = "\n\n[HELP, from the author. Not a scene. Reply with this list exactly as written, nothing else:\n//help - this list\n//act - start a random scene with random date, time, season and stage\n//probe - is the script alive, which version, what it can see\n//act - start a fully random scene, date/time, season and stage\n//tasks - what is open for you: your aims, Victoria's location, timed tasks and unresolved issues\n//resync - rebuild the STATE from the story, in the current format\n//chronicle - new lines for Chat Memory since the last time\n//chronicle compress - condense Chat Memory, keeping every ! line\n//chapter - the latest scene as a novel chapter\n//chapter day - the whole current story day as a chapter\n//chapter more - continue a chapter that was cut off\nOOC ... - pause the roleplay; continue roleplay (or: \u043f\u0440\u043e\u0434\u043e\u043b\u0436\u0430\u0435\u043c \u0440\u043e\u043b\u0435\u043f\u043b\u0435\u0439) - resume]";
+  out = "\n\n[HELP, from the author. Not a scene. Reply with this list exactly as written, nothing else:\n//help - this list\n//act - start a random scene with random date, time, season and stage\n//probe - is the script alive, which version, what it can see\n//tasks - what is open for you: your aims, Victoria's location, timed tasks and unresolved issues\n//resync - rebuild the STATE from the story, in the current format\n//chronicle - new lines for Chat Memory since the last time\n//chronicle compress - condense Chat Memory, keeping every ! line\n//chapter - the latest scene as a novel chapter\n//chapter day - the whole current story day as a chapter\n//chapter more - continue a chapter that was cut off\nOOC ... - pause the roleplay; continue roleplay (or: \u043f\u0440\u043e\u0434\u043e\u043b\u0436\u0430\u0435\u043c \u0440\u043e\u043b\u0435\u043f\u043b\u0435\u0439) - resume]";
 }
 if (cmd === "resync") {
   var RSs = readBotState(), RSl = "";
@@ -1683,4 +1683,4 @@ var _marks = ["\n\n[ENGINE BLOCK]", "\n\n[WORLD ENGINE", "\n\n[PAUSED BY THE AUT
 for (_mi = 0; _mi < _marks.length; _mi++) { _ix = _baseSc.indexOf(_marks[_mi]); if (_ix !== -1 && (_cut === -1 || _ix < _cut)) { _cut = _ix; } }
 if (_cut !== -1) { _baseSc = _baseSc.slice(0, _cut); }
 context.character.scenario = _baseSc + "\n\n[ENGINE BLOCK]\n[ENGINE MEMORY " + memNew + " - bookkeeping, ignore it]" + out;
-// END OF SCRIPT 2.0.16
+// END OF SCRIPT 2.0.17
