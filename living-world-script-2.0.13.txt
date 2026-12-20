@@ -24,7 +24,7 @@
 // 1. RUNTIME CONFIGURATION
 // Versioning, deterministic/random rolls, and global calendar constants.
 // ---------------------------------------------------------------------------
-var SCRIPT_VERSION = "2.0.13";
+var SCRIPT_VERSION = "2.0.14";
 
 // Training-level narrative reference. Used by stateDice when a matching track is active.
 // Describes expression only; progression and level changes are handled elsewhere.
@@ -1534,6 +1534,7 @@ var cmdNote = "";
 var withRules = false;
 var CUR_STAGE = 0, CUR_S = null;
 var exactDice = false;
+var actPrompt = "";
 
 if (story) {
   withRules = true;
@@ -1646,13 +1647,13 @@ if (cmd === "act") {
     cmdNote = "This is an author command, not roleplay. Reply with exactly: Команда не распознана";
     ackTag = "";
   } else {
-    SEED = 0;
     var act = buildAct();
     ackTag = "//act";
     var actS = parseState(act.line.replace(/\(/g, "[").replace(/\)/g, "]"));
     if (actS) { CUR_STAGE = parseInt(actS.stage, 10) || CUR_STAGE; CUR_S = actS; }
     withRules = true;
-    out += "\nSCENE JUMP, from the author. This message is not an action of the technician. The story moves to this moment for good: the earlier scene is over and never resumes, and every message after this one continues this act. All of the STATE below is already true; how they got here is one sentence at most. " + act.history + " SCENE TYPE: " + act.scene.label + ". " + act.scene.prompt + " SEASON: " + act.season + ". Around them: " + act.near + "." + (act.cov ? " No sky reaches this place: no daylight and no weather in it." : "") + " Begin in the first second with her: where she is, what she is wearing, who could hear, what she is braced for, her first words, in the voice of her stage. The technician has done nothing yet in this reply: he is at hpos, present and noticed, and that is all - no action, word or touch of his. Nothing on her has been moved or opened yet. The very last line of the reply is this STATE in its wrapper, updated only by what happens in the reply - without it the next reply loses the scene: [//]: # (" + act.line + ")";
+    actPrompt = "SCENE JUMP. ABSOLUTE RESET: discard the entire previous scene and every STATE in chat history. The following is the only current scene and the only valid starting STATE. Do not continue the previous location, time, clothing, positions, stage or events. " + act.history + " SCENE TYPE: " + act.scene.label + ". " + act.scene.prompt + " SEASON: " + act.season + ". Around them: " + act.near + "." + (act.cov ? " No sky reaches this place: no daylight and no weather in it." : "") + " Begin this new scene in the first second. The technician has done nothing yet: he is at the position specified in hpos, present and noticed, but has not acted, spoken or touched her. Do not invent a sexual act or treat this command as an instruction to initiate one. Establish only the situation, her immediate objective and first response. The final line must reproduce this exact new STATE, changing only details actually established in the scene: [//]: # (" + act.line + ")";
+    out += "\n" + actPrompt;
   }
 }
 if (cmd === "tasks") {
@@ -1703,7 +1704,7 @@ if (cmd === "probe") {
 var block = "\n\n[WORLD ENGINE " + SCRIPT_VERSION + ". Obey silently, never mention it.]\n" + (cmd ? "AUTHOR COMMAND: the // message is a command, not dialogue or an action." : newestLine);
 if (!cmd) { block += "\nThe notes for this turn are in the THIS TURN block of the character notes."; }
 if (cmd === "act") {
-  cmdNote = "AUTHOR COMMAND //act. The message beginning with // has absolute priority and is not part of the story. The previous scene is stopped permanently. Use only the new random STATE and scene instructions in the scenario; ignore every previous scene and STATE. Write the scene directly, without analysis or a recap. " + THINK;
+  cmdNote = "AUTHOR COMMAND //act. COMMAND PRIORITY: the // command stops roleplay processing and replaces the scene. Do not interpret //act as a sexual action, an instruction to initiate sex, or an action performed by Alex. Do not use any earlier scene or STATE from chat history. Use this exact newly generated STATE as the sole source of truth: " + (act ? act.line : "ERROR: no new STATE generated") + ". " + actPrompt + " Output only the new scene prose followed by exactly one updated STATE line. No planning, analysis, <think>, recap, old-scene continuation, or extra STATE.";
   out = block + out;
 } else if (cmd === "size") {
   out = block;
