@@ -1014,7 +1014,7 @@ function stateDice(S) {
   if (maxW === 3) { t.push("ON HER MIND: " + topItem + ". While it is unresolved it is what she really thinks about, and it comes before meetings and calls; on the surface her work slips." + (stN === 1 ? " Whatever she finds clean reads to her as proof of how good he is, never as a sign he is lying." : "") + calTxt); }
   else if (calTxt) { t.push("ON HER MIND:" + calTxt); }
   // Active kinks are established traits; there is no latent-kink acquisition system.
-  var nippleMarker = String(S.f.latent || "nipples"), actS = String(S.kinks || "none"), kIn = [], kk;
+  var nippleMarker = "nipples", actS = String(S.kinks || "none"), kIn = [], kk;
   {
     var kHit = {
       competence: /\b(grab|grabs|grabbed|hold|holds|held|take|takes|took|turn|turns|turned|tilt|tilts|tilted|move|moves|moved|guide|guides|guided|position|positions|positioned|steer|steers|steered|press|presses|pressed)\b[^.!?]{0,30}\b(you|your|her)\b/i.test(lastMsg),
@@ -1148,6 +1148,7 @@ function stateDice(S) {
   var kinksS = String(S.kinks || "none"), kci, kcm;
   if (typeof kCnt === "object" && kCnt) { for (kci = 0; kci < kCnt.length; kci++) { kcm = kCnt[kci].match(/^(.+?)\s+(\d+)$/); if (kcm) { kinksS = kinksS.replace(new RegExp("\\b" + kcm[1] + "(\\s*\\d+)?", "i"), kcm[1] + " " + kcm[2]); } } }
   for (cq = 0; cq < CANON.length; cq++) { fk = CANON[cq]; F[fk] = S.f[fk] !== undefined && trim(S.f[fk]) !== "" ? trim(S.f[fk]) : CANON_DEF[fk]; }
+  F.latent = "nipples";
   F.stage = String(wordsNow ? 1 : stN); F.knows = knEff; F.open = openNew.length ? openNew.join("; ") : "none";
   var trUp = [];
   F.training = String(F.training).replace(/\bgeneral\s*(?:level|lvl)?\s*(\d)\b/i, function (z, n) { return "general level " + (parseInt(n, 10) > 0 ? 1 : 0); }).replace(/\b(mouth|receiving|anal)\s*(?:level|lvl|stage)?\s*(\d)\s*,?\s*(?:progress\s*)?(\d)\s*\/\s*3/ig, function (z, k, l, p) { var lv = parseInt(l, 10), pr = parseInt(p, 10); while (pr >= 3 && lv < 5) { lv++; pr -= 3; } if (lv >= 5) { lv = 5; pr = 0; } if (lv !== parseInt(l, 10)) { trUp.push(k + " level " + lv); } return k.toLowerCase() + " level " + lv + " " + pr + "/3"; });
