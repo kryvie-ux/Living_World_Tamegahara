@@ -1689,6 +1689,26 @@ if (cmd === "act") {
     if (ACT_PLACE_ALIASES[tok] && !placeId) { placeId = ACT_PLACE_ALIASES[tok]; continue; }
     badAct = "unrecognized //act argument: " + tok; break;
   }
+  var actMenuText = "";
+  if (!rawAct) {
+    actMenuText = "Which kind of act would you like to start?\n\nSCENE TYPE — //act scene work|private|public|social|transit\n- work: workplace encounter\n- private: private encounter\n- public: public or semi-public encounter\n- social: social occasion\n- transit: in transit\n\nPLACE — //act place office|conference|closet|stairwell|limo|bathroom|hotel|nightclub|alley|racks|elevator|fitting|car\n\nEVENT — //act event deadline|interruption|privacy|arrival|pretext\n- deadline: time pressure\n- interruption: possible interruption\n- privacy: privacy at risk\n- arrival: unexpected arrival\n- pretext: ordinary pretext\n\nSTAGE — //act stage 3|4|5\nSEED — //act seed 4821 (optional; reproduces the same conditions)\n\nYou can combine options in any order, for example: //act scene private place limo event privacy stage 4. Short forms still work: //act limo, //act office, //act nightclub.";
+    cmd = "actmenu"; ackTag = "//act";
+    out = "\\n\\n[ACT MENU, from the author. Not a scene. Ask which kind of act the player wants and show this list exactly; do not start a scene, invent a STATE, or add an ACK:\\n" + actMenuText + "\\n]";
+  } else if (!badAct && (tokens.length === 1 && ["scene","type","place","event","stage","seed"].indexOf(tokens[0]) !== -1)) {
+    var menuKey = tokens[0];
+    actMenuText = menuKey === "scene" || menuKey === "type"
+      ? "Choose a scene type: work | private | public | social | transit."
+      : menuKey === "place"
+        ? "Choose a place: office | conference | closet | stairwell | limo | bathroom | hotel | nightclub | alley | racks | elevator | fitting | car."
+        : menuKey === "event"
+          ? "Choose an event: deadline | interruption | privacy | arrival | pretext."
+          : menuKey === "stage"
+            ? "Choose a stage: 3 | 4 | 5."
+            : "Enter a positive integer seed, for example: //act seed 4821.";
+    cmd = "actmenu"; ackTag = "//act";
+    out = "\\n\\n[ACT MENU, from the author. Not a scene. Show this prompt exactly and wait for the player's choice; do not start a scene, invent a STATE, or add an ACK:\\n" + actMenuText + "\\n]";
+  }
+  if (cmd === "act") {
   if (!badAct) {
     if (!seedSeen) { seedN = 1000 + Math.floor(Math.random() * 9000); }
     SEED = seedN % 2147483646 || 1;
@@ -1707,6 +1727,7 @@ if (cmd === "act") {
     var actS = parseState(act.line.replace(/\(/g, "[").replace(/\)/g, "]")); if (actS) { CUR_STAGE = parseInt(actS.stage, 10) || CUR_STAGE; CUR_S = actS; }
     withRules = true;
     out += "\nSCENE JUMP, from the author. This message is not an action of the technician. The story moves to this moment for good: the earlier scene is over and never resumes, and every message after this one continues this act. All of the STATE below is already true; how they got here is one sentence at most. " + act.history + " SCENE TYPE: " + act.scene.label + ". " + act.scene.prompt + " EVENT: " + act.event.label + ". " + act.event.prompt + " Around them: " + act.near + "." + (act.cov ? " No sky reaches this place: no daylight and no weather in it." : "") + " Begin in the first second with her: where she is, what she is wearing, who could hear, what she is braced for, her first words, in the voice of her stage. The technician has done nothing yet in this reply: he is at hpos, present and noticed, and that is all - no action, word or touch of his. Nothing on her has been moved or opened yet. The very last line of the reply is this STATE in its wrapper, updated only by what happens in the reply - without it the next reply loses the scene: [//]: # (" + act.line + ")";
+  }
   }
 }
 if (cmd === "tasks") {
@@ -1760,6 +1781,8 @@ else if (!cmd) { block += "\nThe notes for this turn are in the THIS TURN block 
 if (cmd === "act") {
   cmdNote = newestLine + " AUTHOR COMMAND " + ackTag + ". The last message is not part of the story and not an action of the technician. The first line of the reply is exactly: [ACK " + ackTag + "] - then the scene header and the scene the command asks for. " + THINK + out;
   out = block + out;
+} else if (cmd === "actmenu") {
+  cmdNote = newestLine + " AUTHOR COMMAND //act. This is a menu request, not roleplay. Ask which kind of act the player wants and reproduce the ACT MENU text from the scenario notes exactly. Do not write a scene, character action, ACK, or STATE.";
 } else if (cmd === "size") {
   out = block;
 } else if (cmd) {
