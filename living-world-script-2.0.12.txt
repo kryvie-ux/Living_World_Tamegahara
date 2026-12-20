@@ -703,7 +703,7 @@ function stateDice(S) {
   var ACT_START_RX = /\b(kiss|kisses|kissed|fondle|fondles|fondled|caress|caresses|caressed|stroke|strokes|stroked|finger|fingers|fingered|penetrat\w*|fuck|fucks|fucked|fucking|intercourse|masturbat\w*|handjob|blow ?job|suck|sucks|sucking|deep ?throat|anal sex|vaginal sex|cunnilingus|rimming|sexting|dirty talk|phone sex|cybersex|orgasm|climax)\b|\b(touch|touches|touched|rub|rubs|rubbed|press|presses|pressed)\b[^.!?]{0,45}\b(breast|breasts|nipples?|chest|tits|thighs?|pussy|vagina|clit|clitoris|crotch|ass|genitals?)\b/i;
   var ACT_END_RX = /\b(stop the act|end the act|we(?:'re| are) done|pull(?:s|ed)? away|step(?:s|ped)? back|walk(?:s|ed)? away|leave(?:s|d)? her|i stop|i let go|that's enough|enough for now|finish the scene)\b/i;
   var actEventText = lastMsg;
-   var ACT_EXPLICIT_RX = /\b(penetrat\w*|fuck\w*|intercourse|masturbat\w*|handjob|blow ?job|deep ?throat|anal sex|vaginal sex|cunnilingus|rimming|oral sex|use your mouth|put it inside|put your cock|insert\w*|finger\w* her|touch\w* her (pussy|clit|breasts?|nipples?))\b/i;
+   var ACT_EXPLICIT_RX = /\b(penetrat\w*|fuck\w*|intercourse|masturbat\w*|handjob|blow ?job|deep ?throat|anal sex|vaginal sex|cunnilingus|rimming|oral sex|use your mouth|go down on|put it inside|put your cock|insert\w*|finger\w* her|touch\w* her (pussy|clit|breasts?|nipples?)|rub\w* her (pussy|clit|breasts?|nipples?)|suck\w* (my |your |his )?(cock|dick|penis|me|him|it)|lick\w* (my |your |his )?(cock|dick|penis)|put (my|your|his) cock in (her|your) mouth)\b/i;
    var actWas = /^1$/.test(String(S.act || "0")), actStarted = !actWas && ACT_EXPLICIT_RX.test(actEventText);
   var actEnding = actWas && (ACT_END_RX.test(actEventText) || LEAVE.test(lastMsg)), actNow = actWas && !actEnding;
   if (actStarted) { actNow = true; }
@@ -1057,7 +1057,7 @@ function stateDice(S) {
   var receivingStim = !analStim && !mouthStim && /\b(vaginal|vagina|penetrat\w*|inside (you|her)|fuck(s|ing)? (you|her)|cock (in|inside) (you|her)|make love)\b/i.test(lastMsg);
   var stimKind = analStim ? "anal" : mouthStim ? "mouth" : receivingStim ? "receiving" : "general";
   var userOrgasmIntent = /\b(can i|may i|could i|should i|is it okay if i|let me|i want to|i would like to|i'd like to)\b[^.!?]{0,55}\b(come|cum|finish|orgasm|climax)\b/i.test(lastMsg);
-   var userOrgasmDeclared = /\b(i (came|cum|finished|orgasmed|climaxed)|i'm coming|i am coming|i just came|i just finished)\b/i.test(lastMsg);
+   var userOrgasmDeclared = /\b(i (came|come|cum|finished|finish|orgasmed|orgasm|climaxed|climax)|i'm (coming|cumming)|i am (coming|cumming)|i just (came|finished))\b/i.test(lastMsg);
    var isStim = !userOrgasmIntent && !userOrgasmDeclared && (stimRx.test(lastMsg) || kIn.length > 0);
   var painNow = /\b(pain|painful|hurt|hurts|hurting|bruise|bruises|bruised|slap|slapped|slaps|spank|spanked|spanks|bite|bites|biting|pinch|pinches|pinched|twist|twists|twisted|clamp|clamps|clamped|tear|tearing|force|forced)\b/i.test(lastMsg) &&
      !/\bspanking\b/i.test(String(S.kinks || ""));
