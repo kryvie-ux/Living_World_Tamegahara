@@ -24,7 +24,7 @@
 // 1. RUNTIME CONFIGURATION
 // Versioning, deterministic/random rolls, and global calendar constants.
 // ---------------------------------------------------------------------------
-var SCRIPT_VERSION = "2.0.18";
+var SCRIPT_VERSION = "2.0.19";
 
 // Training-level narrative reference. Used by stateDice when a matching track is active.
 // Describes expression only; progression and level changes are handled elsewhere.
@@ -1588,8 +1588,8 @@ if (cmd && cmdTail && !validTail) {
 }
 if (cmd === "scene") {
   var sceneData = buildScene();
-  var actS = parseState(sceneData.line.replace(/\(/g, "[").replace(/\)/g, "]"));
-  if (actS) { CUR_STAGE = parseInt(actS.stage, 10) || 0; CUR_S = actS; }
+  var sceneState = parseState(sceneData.line.replace(/\(/g, "[").replace(/\)/g, "]"));
+  if (sceneState) { CUR_STAGE = parseInt(sceneState.stage, 10) || 0; CUR_S = sceneState; }
   withRules = true;
   out = "\n\n[NEW RANDOM SCENE. Start from this STATE, not from the previous scene. Use its place, date, time, season and stage. Establish a plausible immediate situation and Victoria's first response. The command itself is not an action by Alex. End with exactly one updated STATE line.\n" +
     "SETTING: " + sceneData.near + " Season: " + sceneData.season + ".\n[//]: # (" + sceneData.line.replace(/\(/g, "[").replace(/\)/g, "]") + ")]";
@@ -1683,4 +1683,4 @@ var _marks = ["\n\n[ENGINE BLOCK]", "\n\n[WORLD ENGINE", "\n\n[PAUSED BY THE AUT
 for (_mi = 0; _mi < _marks.length; _mi++) { _ix = _baseSc.indexOf(_marks[_mi]); if (_ix !== -1 && (_cut === -1 || _ix < _cut)) { _cut = _ix; } }
 if (_cut !== -1) { _baseSc = _baseSc.slice(0, _cut); }
 context.character.scenario = _baseSc + "\n\n[ENGINE BLOCK]\n[ENGINE MEMORY " + memNew + " - bookkeeping, ignore it]" + out;
-// END OF SCRIPT 2.0.18
+// END OF SCRIPT 2.0.19
