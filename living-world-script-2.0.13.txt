@@ -24,7 +24,7 @@
 // 1. RUNTIME CONFIGURATION
 // Versioning, deterministic/random rolls, and global calendar constants.
 // ---------------------------------------------------------------------------
-var SCRIPT_VERSION = "2.0.20";
+var SCRIPT_VERSION = "2.0.21";
 
 // Training-level narrative reference. Used by stateDice when a matching track is active.
 // Describes expression only; progression and level changes are handled elsewhere.
@@ -549,6 +549,57 @@ function parseState(text) {
   return s;
 }
 function seasonCloth(m) { return (m >= 3 && m <= 8) ? "silk crepe, silk-cotton, linen blends, light cotton sateen" : (m >= 9 && m <= 10) ? "wool crepe, fine gabardine, the first cashmere" : "fine wool, cashmere, merino under the blazer, a long coat"; }
+var WARDROBE_WARM = [
+  "ivory silk blouse, charcoal high-waisted pencil skirt, sheer black stockings, black stilettos",
+  "black silk-crepe blouse, tailored ivory trousers, slim black belt, pointed heels",
+  "pale blue silk shirt, navy tailored trousers, black pumps",
+  "dark green silk blouse, black midi skirt, sheer stockings, low heels",
+  "cream sleeveless silk shell, light charcoal blazer, wide-leg black trousers, pointed heels",
+  "slate silk shirt dress, narrow belt, sheer stockings, black heels",
+  "soft grey silk blouse, ink-blue pencil skirt, sheer stockings, black stilettos",
+  "ivory short-sleeved blouse, black tailored trousers, fine leather belt, low heels"
+];
+var WARDROBE_MILD = [
+  "charcoal wool-crepe blazer, ivory silk blouse, black pencil skirt, sheer black stockings, black stilettos",
+  "black fine-gauge knit top, charcoal tailored trousers, black leather pumps",
+  "deep burgundy silk blouse, charcoal wool skirt, sheer stockings, black heels",
+  "cream cashmere shell, black wool-crepe trousers, fitted charcoal blazer, pointed heels",
+  "navy silk blouse, charcoal pencil skirt, sheer black tights, black stilettos",
+  "soft grey merino top, black tailored trousers, long charcoal coat, black pumps"
+];
+var WARDROBE_COLD = [
+  "charcoal cashmere turtleneck, black wool pencil skirt, opaque tights, knee-high leather boots",
+  "ivory merino blouse, charcoal wool trousers, fitted black blazer, black pumps",
+  "deep navy fine-wool dress, black tights, long charcoal coat, heeled boots",
+  "black cashmere top, charcoal tailored trousers, long wool coat, leather gloves",
+  "cream merino turtleneck, black wool skirt, opaque tights, black stilettos",
+  "dark plum wool-crepe dress, charcoal coat, thermal tights, black boots"
+];
+var WARDROBE_EVENING = [
+  "black silk slip dress under a fitted charcoal jacket, sheer stockings, black heels",
+  "deep emerald silk dress, narrow black belt, black stilettos",
+  "midnight-blue tailored jumpsuit, slim belt, pointed heels",
+  "ivory silk blouse, black satin trousers, long charcoal jacket, heels",
+  "black off-shoulder evening dress, sheer stockings, black heels"
+];
+var HOME_DAY_WEAR = [
+  "wide black silk-crepe trousers and a fitted ivory long-sleeved silk-cotton top with a high neck, barefoot",
+  "soft charcoal lounge trousers and a pale grey cashmere wrap top, barefoot",
+  "black relaxed silk trousers and a dark green fine-knit top, barefoot",
+  "ivory cotton lounge trousers and a charcoal silk-cotton shirt, barefoot"
+];
+var HOME_SLEEP_WEAR = [
+  "black silk pyjamas, a loose shirt and trousers, top buttons open, barefoot, hair down",
+  "ivory silk pyjamas, a loose shirt and trousers, barefoot, hair down",
+  "charcoal cotton-sateen pyjamas, loose shirt and trousers, barefoot, hair down",
+  "a long silk robe over a simple camisole and shorts, barefoot, hair down"
+];
+function wardrobeFor(m, place, h) {
+  var p = String(place || "").toLowerCase();
+  if (/penthouse|home|apartment|bedroom|living room|kitchen/.test(p)) { return h >= PYJAMA_H ? HOME_SLEEP_WEAR : HOME_DAY_WEAR; }
+  if (/nightclub|hotel|suite|gala|event|restaurant|dinner|party/.test(p)) { return WARDROBE_EVENING.concat(m >= 3 && m <= 8 ? WARDROBE_WARM : m >= 9 && m <= 10 ? WARDROBE_MILD : WARDROBE_COLD); }
+  return m >= 3 && m <= 8 ? WARDROBE_WARM : m >= 9 && m <= 10 ? WARDROBE_MILD : WARDROBE_COLD;
+}
 function lastBotText() { var i, m; for (i = chatL.length - 1; i >= 0; i--) { m = chatL[i]; if (m && m.message && String(m.message) !== lastMsg && (m.is_bot === undefined || isBotMsg(m))) { return /^\s*\[(ACK|TASKS|HELP|UNKNOWN)/.test(String(m.message)) ? "" : String(m.message); } } return ""; }
 var SKIP_RX = /\b(\d{1,3} (minutes?|min) (later|pass|passed|go by|went by)|time passes until|until \d{1,2}[:.]\d{2}|time passes|time goes by|some time (later|passes)|a while later|later that (day|afternoon|evening)|after (the|her|that) meeting|(an?|one|two|three|four|five|six|a few|several|\d+) hours? (later|pass|passed|go by|went by)|that evening|by evening|in the evening|skip (ahead|forward))\b|\u043f\u0440\u043e\u0448\u043b\u043e \u0432\u0440\u0435\u043c\u044f|\u0447\u0435\u0440\u0435\u0437 \u0447\u0430\u0441|\u0432\u0435\u0447\u0435\u0440\u043e\u043c|\u043f\u043e\u0437\u0436\u0435/i;
 var CAST = " People in her day come from her circle - Mei, Rin Takahara, Dave, Dr. Sethi, Penny; a stranger stays nameless with one line at most, and whoever gets a name stays in the story.";
@@ -622,8 +673,7 @@ function dressText(list, m) {
   return cl.length ? "what she puts on answers him - " + cl.join("; ") + ": she chooses it herself, against her own taste, and it costs her; the fabrics are for the season, as far as his orders leave room: " + seasonCloth(m) : "a fresh outfit from what she owns, in fabrics for the season: " + seasonCloth(m);
 }
 function homeWear(m, h) {
-  if (h >= PYJAMA_H || h < 6) { return "silk pyjamas, ordinary home ones - a loose shirt and trousers, top buttons open, barefoot, hair down"; }
-  return ((m >= 3 && m <= 8) ? "wide black silk-crepe trousers and a fitted ivory long-sleeved silk-cotton top with a high neck" : (m >= 9 && m <= 10) ? "wide black wool-crepe trousers and a fitted ivory fine-knit top with a high neck" : "soft black cashmere trousers and a fitted charcoal merino turtleneck") + ", cut close, barefoot on the marble, hair down";
+  return pick(h >= PYJAMA_H || h < 6 ? HOME_SLEEP_WEAR : HOME_DAY_WEAR);
 }
 // [3D] Clothing, movement, location, and scene-continuity helpers.
 var COVERED = "garage|parking|car park|sub-level|sub-levels|basement|server|servers|rack|racks|elevator|lift|stairwell|stair|stairs|corridor|supply|closet|storage|restroom|toilet|washroom|ladies|wc|fitting|changing room|pantry";
@@ -1389,23 +1439,37 @@ var SCENE_STARTS = [
 ];
 function buildScene() {
   var pl = pick(SCENE_STARTS), dn = rint(1, 365), dt = dateOf(dn), day = capw(DAYS[(dn - 1) % 7]);
-  var mins = rint(7 * 60, 22 * 60), tm = (Math.floor(mins / 60) < 10 ? "0" : "") + Math.floor(mins / 60) + ":" + (mins % 60 < 10 ? "0" : "") + (mins % 60);
-  var st = rint(0, 5), sub = st < 2 ? rint(0, 2) : rint(1, 5), season = SEASON[dt.m];
+  var mins = rint(7 * 60, 22 * 60), h = Math.floor(mins / 60), tm = hm(h, mins % 60);
+  var st = rint(0, 5), floor = st < 2 ? 0 : st === 2 ? 1 : st === 3 ? 2 : 3;
+  var sub = rint(floor, 5), season = SEASON[dt.m];
   var baldr = st < 5 ? "on" : rint(2, 6) + " days";
-  var wear = st >= 4 ? "black blazer, ivory silk blouse, black pencil skirt, sheer black stockings, black stilettos" : "charcoal blazer, ivory blouse, charcoal pencil skirt, black tights, black stilettos";
+  var wear = pick(wardrobeFor(dt.m, pl.p, h));
+  var face = /penthouse|home|apartment/.test(pl.p) && h >= PYJAMA_H ? "bare, washed off" : "work makeup, fresh";
+  var evidence = st >= 1 ? "five-year secret - him" : "none";
+  var issue = st >= 1 ? "his hold over her - him" : "none";
+  var habit = st >= 2 ? "lets him know before she leaves the tower" : "none yet";
+  var premise = [
+    "This is before the secret: she regards him as the technician she called; he holds nothing over her and she owes him nothing.",
+    "He has made clear that he holds a secret over her. She has not yet carried out an order and does not know what he will ask.",
+    "She has already carried out one order and he accepted it. The memory is still raw; she is angry and wants the last word.",
+    "The secret is established and her exit is closed. She negotiates where, when and how fast, but the terms are no longer hers alone.",
+    "She has been complying. She builds the excuse as she goes and hates how readily she is beginning to do it.",
+    "Her body has begun answering before she can think. She calls it a malfunction and is frightened by how little she can hide."
+  ][st];
+  var progress = st >= 2
+    ? " | training: general level 0, mouth level 0 0/3, receiving level 0 0/3, anal level 0 0/3 | kinks: exhibitionism, praise, stockings, competence, women | latent: nipples | done: none"
+    : " | kinks: exhibitionism, praise, stockings, competence, women | latent: nipples";
   var line = "STATE: " + day + " " + tm + " | " + pl.p + " | " + seasonWeather(dt.m, "") +
     " | together | capsule " + baldr + " | stage " + st + " | submission " + sub + " | bi 0" +
     " | tension: " + rint(0, 6) + "/10 | arousal: 0 | act: 0 | orgasms: 0 | stim: none" +
-    " | wears: " + wear + " | changed: nothing | face: work makeup, fresh | orders: none | habit: none yet" +
+    " | wears: " + wear + " | changed: nothing | face: " + face + " | orders: none | habit: " + habit +
     " | pos: " + pl.pos + " | hpos: " + pl.hpos + " | room: " + (/office|conference room/.test(pl.p) ? "door closed, partition clear" : "-") +
-    " | open: none | knows: nobody | lies: none | evidence: none | rin: none | name: known (heard) | call: none | on her: nothing" +
-    " | cycle: safe day " + rint(1, 20) + " | away: 0 | daynum: " + dn + " | intr: 0" +
-    " | training: general level 0, mouth level 0 0/3, receiving level 0 0/3, anal level 0 0/3" +
-    " | kinks: exhibitionism, praise, stockings, competence, women | latent: nipples | done: none" +
+    " | open: none | knows: nobody | lies: none | evidence: " + evidence + " | rin: none | name: unknown | call: none | on her: nothing" +
+    " | cycle: safe day " + rint(1, 20) + " | away: 0 | daynum: " + dn + " | intr: 0" + progress +
     " | contraception: condoms=0@none, pill=0, pill_taken=0, deadline=none, implant=none, crisis=none, hospital=0" +
     " | aftermath: oral=none, external=none, vaginal=none, anal=none, cleanup=none, leakage=none, plug=0" +
-    " | purchases: none | requests: none | issues: none | suspicion: dave=0, others=none | vknows: condoms=unchecked, residue=unnoticed";
-  return { line: line, near: pl.near, season: season.n + " (" + season.t + ")" };
+    " | purchases: none | requests: none | issues: " + issue + " | suspicion: dave=0, others=none | vknows: condoms=unchecked, residue=unnoticed";
+  return { line: line, near: pl.near, premise: premise, season: season.n + " (" + season.t + ")" };
 }
 // [6B] Read the current message, chat context, prior STATE, and engine memory.
 // --- this turn ---
@@ -1615,7 +1679,7 @@ if (cmd === "scene") {
   if (sceneState) { CUR_STAGE = parseInt(sceneState.stage, 10) || 0; CUR_S = sceneState; }
   withRules = true;
   out = "\n\n[NEW RANDOM SCENE. Start from this STATE, not from the previous scene. Use its place, date, time, season and stage. Establish a plausible immediate situation and Victoria's first response. The command itself is not an action by Alex. End with exactly one updated STATE line.\n" +
-    "SETTING: " + sceneData.near + " Season: " + sceneData.season + ".\n[//]: # (" + sceneData.line.replace(/\(/g, "[").replace(/\)/g, "]") + ")]";
+    "SETTING: " + sceneData.near + " Season: " + sceneData.season + ".\nSTAGE CONTEXT: " + sceneData.premise + "\n[//]: # (" + sceneData.line.replace(/\(/g, "[").replace(/\)/g, "]") + ")]";
   cmdNote = "AUTHOR COMMAND //scene. Start a new random scene using the new STATE supplied in the scenario. Do not continue the previous scene. Write directly and finish with one updated STATE line.";
 }
 if (cmd === "tasks") {
@@ -1697,7 +1761,7 @@ if (cmdNote) {
   context.character.personality = _ctxPers;
 }
 var _baseSc = String(context.character.scenario || "");
-var _marks = ["\n\n[ENGINE BLOCK]", "\n\n[WORLD ENGINE", "\n\n[PAUSED BY THE AUTHOR", "\n\n[SYSTEM TEST", "\n\n[THE NEWEST MESSAGE", "\n\n[CHRONICLE", "\n\n[CHAPTER", "\n\n[HELP", "\n\n[RESYNC"], _cut = -1, _mi, _ix;
+var _marks = ["\n\n[ENGINE BLOCK]", "\n\n[WORLD ENGINE", "\n\n[PAUSED BY THE AUTHOR", "\n\n[SYSTEM TEST", "\n\n[THE NEWEST MESSAGE", "\n\n[CHRONICLE", "\n\n[CHAPTER", "\n\n[HELP"], _cut = -1, _mi, _ix;
 for (_mi = 0; _mi < _marks.length; _mi++) { _ix = _baseSc.indexOf(_marks[_mi]); if (_ix !== -1 && (_cut === -1 || _ix < _cut)) { _cut = _ix; } }
 if (_cut !== -1) { _baseSc = _baseSc.slice(0, _cut); }
 context.character.scenario = _baseSc + "\n\n[ENGINE BLOCK]\n[ENGINE MEMORY " + memNew + " - bookkeeping, ignore it]" + out;
