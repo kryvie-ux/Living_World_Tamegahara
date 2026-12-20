@@ -865,6 +865,8 @@ function stateDice(S) {
   }
   if (/implant\s+(?:requested|awaiting approval)/i.test(contraceptionState) && /\b(yes|i agree|go ahead|do it|approved)\b/i.test(lastMsg)) {
     t.push("IMPLANT APPROVED: the user explicitly agreed. Victoria can arrange the medical fitting; do not claim it is already installed until the fitting occurs on the page. Once fitted, record implant installed and disable cycle-related pregnancy risk.");
+  } else if (/implant\s+(?:requested|awaiting approval)/i.test(contraceptionState) && /^\s*(?:no|nope|not now)\s*[.!?]*$/i.test(lastMsg)) {
+    t.push("IMPLANT DECLINED: the user explicitly refused. Do not install it. Record implant declined and close that request as refused; Victoria reacts according to relationship stage.");
   }
   if (!/^none/i.test(reqStateNow) && /pending/i.test(reqStateNow)) {
     var reqAbs = stampAbs(S, dnNow, reqStateNow);
