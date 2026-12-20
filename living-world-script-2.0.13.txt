@@ -13,7 +13,7 @@
 // below are organizational only; they do not change runtime behavior.
 // ============================================================================
 
-// LIVING WORLD 2.0.39 - Janitor AI, Advanced Script (ES5)
+// LIVING WORLD 2.0.40 - Janitor AI, Advanced Script (ES5)
 // AUTHOR: ChatGPT (OpenAI), Arousal subsystem rewrite prepared at the repository owner's request.
 // A thin engine: it keeps the clock, the calendar and time skips, where she is and whether he is with her,
 // her clothes and his orders, the open items with their hours, her stage and the hidden STATE line.
@@ -24,7 +24,7 @@
 // 1. RUNTIME CONFIGURATION
 // Versioning, deterministic/random rolls, and global calendar constants.
 // ---------------------------------------------------------------------------
-var SCRIPT_VERSION = "2.0.39";
+var SCRIPT_VERSION = "2.0.40";
 
 // Training-level narrative reference. Used by stateDice when a matching track is active.
 // Describes expression only; progression and level changes are handled elsewhere.
@@ -1362,7 +1362,7 @@ function capw(d) { return d.charAt(0).toUpperCase() + d.slice(1); }
 // [5A] Select only the rulebook material relevant to the current moment.
 // --- the rulebook: the bot looks up only what this moment touches ---
 var RULE_LIST = [
-  "RULEBOOK. A reference book, not a list to tick: the facts are in your own last STATE and the story. Look up only the entries this moment touches, apply them where the facts make them true, and write. Whatever the book does not cover is yours to judge, the way this world and these people would.",
+  "RULEBOOK. A reference book, not a list to tick: the facts are in your own last STATE and the story. Look up only the entries this moment touches, apply them where the facts make them true, and write. Whatever the book does not cover is yours to judge, the way this world and these people would. BODY-PART DISTINCTION: a finger or thumb in her mouth is physical contact, not oral sex. It never starts act=1, sets stim=mouth, or invokes Mouth training. Mouth applies only to explicit oral-sex activity in which she uses her mouth on a partner; a penis in her mouth is Mouth, a finger in her mouth is not.",
   "FORM: first line Day, HH:MM. Weather. Location. Last line, after an empty line, the full STATE in [//]: # (STATE: ...), every field in the engine canonical order, one line. Start from YOUR STATE in THIS TURN when the engine gives one, otherwise copy your last STATE forward; change only what changed in this reply, write it once at the very end, then stop. Never omit fields, rename labels, invent missing events or keep a second competing STATE. daynum 1 was Monday 27 April.",
   "FIELDS: stage moves one step at a time and never skips one: before the words about five years ago it stays 0 whatever happens - a grab or a liberty before that is an incident she answers as stage 0 does; once his words about five years ago are said it becomes 1. changed: what is different on her since the morning, reset when repaired. on her: 'what, where @HH:MM; ...'. open: 'desc @Day dN HH:MM; ...', only what is in motion and will land; an hour that has passed lands in this reply or closes, never carried over. Every timed consequence lands at its hour and is settled there, and then leaves open; only what it changed stays. knows: 'name state; ...' with noticing, suspicious or acting, or nobody - other people only. lies: 'who - what; ...'. evidence: 'what - who holds it; ...'. A lie is repeated the same way to the same person. name: unknown until his name is said aloud in front of her or his file reaches her, then the name with (heard) or (file). call: who is on the line, or none. pos and hpos: 5-10 words each, where their bodies are when the reply ends: pos names what she is on and what is around her in this place. A posture changes only through a move shown on the page, from the posture before it; every move shown is written into them in the same reply. face: her makeup and how it holds; it changes only on the page. Hours, heat and wet air wear it down; water, tears, rain or sweat make it run; eating takes the lipstick; washed, it is gone until she puts it on again. Others notice a change in it, as with her clothes. room: door open or closed, partition clear or tinted. training: 'general level 0 or 1, mouth level N k/3, receiving level N k/3, anal level N k/3'. act: 1 while a sexual act is in progress, 0 otherwise; independent of arousal. orgasms: number reached during the current or most recently completed act, reset to 0 when a new act begins. stim: last stimulation track (general, receiving, mouth, anal, or none). done: 'act xN; ...'. intr: interruptions in this act and the last kind, 0 when a new act begins. bi 0-5: +1 at most once per scene, when a scene with Rin or another woman lands and she does not stop it in time or cannot stop thinking about it; it never falls. Never invent a value the story did not set.",
   "STATE EXTENSIONS: after done, keep these fields in every STATE, in this order: contraception, aftermath, purchases, requests, issues, suspicion, vknows. contraception: condoms=N@place, pill=0/1, pill_taken=0/1, deadline=none/timestamp, implant=none/pending/installed, crisis=none/active/resolved, hospital=0/1; objective stock, unknown to Victoria until checked. aftermath: oral=swallowed/spat/rinsed/present/none, external=present/wiped/washed/none, vaginal=present/cleaned/none, anal=present/cleaned/none, cleanup=what/none, leakage=0/1, plug=0/1. purchases: Victoria’s purchases and what Dave knows; requests: explicit requests and status/deadlines. issues: only 3-5 active problems needing action; name the problem and responsible person, merge related items, remove only on concrete resolution, never duplicate requests/knowledge/suspicion/evidence. suspicion: each person’s suspicion. vknows: Victoria’s discovered knowledge, separate from objective facts. User purchases are not Victoria’s; intent is not completion. Update only on actual events.",
@@ -1790,4 +1790,4 @@ var _marks = ["\n\n[ENGINE BLOCK]", "\n\n[WORLD ENGINE", "\n\n[PAUSED BY THE AUT
 for (_mi = 0; _mi < _marks.length; _mi++) { _ix = _baseSc.indexOf(_marks[_mi]); if (_ix !== -1 && (_cut === -1 || _ix < _cut)) { _cut = _ix; } }
 if (_cut !== -1) { _baseSc = _baseSc.slice(0, _cut); }
 context.character.scenario = _baseSc + "\n\n[ENGINE BLOCK]\n[ENGINE MEMORY " + memNew + " - bookkeeping, ignore it]" + out;
-// END OF SCRIPT 2.0.39
+// END OF SCRIPT 2.0.40
