@@ -1035,15 +1035,14 @@ function stateDice(S) {
       if (ks > kFloor) { kFloor = ks; }
     }
     if (kHit.nipples) {
-      var nLv = (actS.match(/nipples?\s*(\d)/i) || [0, /nipple/i.test(actS) ? "1" : "0"])[1] | 0;
+      var nLv = (actS.match(/nipples?\s*(\d)/i) || latS.match(/nipples?\s*(\d)/i) || [0, /nipple/i.test(latS) ? "1" : "0"])[1] | 0;
       var nDone = (String(S.done).match(/nipples?\s*x\s*(\d+)/i) || [0, "0"])[1] | 0;
       var nTxt = ["", "she knows it and hates it", "under a pull her body leans after it", "a pull is an order - she goes where she is led by it", "pulled, she must: her body moves after the hand before she has decided, and a pull alone brings her to the edge"];
       if (nLv >= 1) {
         t.push("NIPPLES AT LEVEL " + nLv + ": " + nTxt[Math.min(4, nLv)] + ". Write nipples x" + (nDone + 1) + " in done.");
         if (nLv < 4 && nDone >= 3 * nLv && rnd() < 0.3) { t.push("NIPPLES ROLL: the level rises in this reply - write 'nipples " + (nLv + 1) + "' in kinks; from now: " + nTxt[nLv + 1] + "."); }
-      } else if (/nipple/i.test(latS)) { t.push("NIPPLES: write nipples x" + (nDone + 1) + " in done; if she notices it on the page, it moves to kinks as 'nipples 1'."); }
-      if (/danger/i.test(S.cycle)) { t.push("HER BREASTS TODAY, a dangerous day: more sensitive - she feels every touch there sooner."); }
-      else if (/after/i.test(S.cycle)) { t.push("HER BREASTS TODAY, after the dangerous days: they ache - a pull hurts first (PAIN), a gentle touch still works."); }
+      } else if (/nipple/i.test(latS)) { t.push("NIPPLES: mechanically present from the start; keep it in latent and never require acquisition or move it to kinks. Write nipples x" + (nDone + 1) + " in done."); }
+       if (/danger/i.test(S.cycle)) { t.push("HER BREASTS TODAY, a dangerous day: more sensitive; direct nipple stimulation gets the +1 sensitivity bonus."); }
     }
     if (kIn.length) { t.push("IN PLAY NOW: " + kIn.join("; ") + ". The strongest holds a floor under her arousal while it is in play - it does not add every reply; the others make her come faster instead. She does not know why her body answers."); }
   }
@@ -1056,20 +1055,21 @@ function stateDice(S) {
   var stimKind = analStim ? "anal" : mouthStim ? "mouth" : receivingStim ? "receiving" : "general";
   var isStim = stimRx.test(lastMsg) || kIn.length > 0;
   var painNow = /\b(pain|painful|hurt|hurts|hurting|bruise|bruises|bruised|slap|slapped|slaps|spank|spanked|spanks|bite|bites|biting|pinch|pinches|pinched|twist|twists|twisted|clamp|clamps|clamped|tear|tearing|force|forced)\b/i.test(lastMsg) &&
-    !/\b(spanking|nipples?)\b/i.test(String(S.kinks || "") + " " + String(S.f.latent || ""));
-  var skillMatch = trainingText.match(new RegExp("\\b" + stimKind + "\\s*(?:level\\s*)?(\\d)", "i"));
+     !/\bspanking\b/i.test(String(S.kinks || ""));
+   var skillMatch = trainingText.match(new RegExp("\\b" + stimKind + "\\s*(?:level\\s*)?(\\d)", "i"));
   var skillLevel = skillMatch ? clampN(skillMatch[1], 0, 5) : 0;
   var skillGate = stimKind === "mouth" ? 2 : stimKind === "anal" ? 3 : 1;
    var canOrgasm = skillLevel >= skillGate;
   var sustained = isStim && /\b(keep|keeps|keeping|continue|continues|continuing|still|same pace|without stopping)\b/i.test(lastMsg) && String(S.stim || "none") === stimKind;
-  var gain = 0;
-  if (skipMin > 0) { arNow = floorAll; }
+  var gain = 0, nippleStim = /\b(nipple|nipples|breast|breasts|tits)\b/i.test(lastMsg) && /\b(touch|touches|touched|rub|rubs|rubbed|stroke|strokes|stroked|lick|licks|licked|suck|sucks|sucked|pinch|pinches|pinched|pull|pulls|pulled|clamp|clamps|clamped|fondle|fondles|fondled|caress|caresses|caressed)\b/i.test(lastMsg);
+   if (skipMin > 0) { arNow = floorAll; }
   else if (painNow) { arNow = Math.max(floorAll, arBefore - 1); }
   else if (isStim) {
     gain = sustained ? 0 : 1;
     if (stimKind !== "general" && skillLevel >= skillGate) { gain += Math.floor(Math.max(0, skillLevel - skillGate) / 2); }
     gain += Math.max(0, kIn.length - 1);
-    arNow = Math.min(10, Math.max(floorAll, arBefore + gain));
+     if (nippleStim && /\bnipples?\b/i.test(latS + " " + actS)) { gain += 1; t.push(/danger/i.test(S.cycle) ? "NIPPLES SENSITIVITY BONUS: +1 for direct nipple/breast stimulation on a dangerous day; this replaces the ordinary NIPPLES kink bonus, never stacks with it." : "NIPPLES KINK BONUS: +1 for direct nipple/breast stimulation only; unrelated actions receive no NIPPLES bonus."); }
+     arNow = Math.min(10, Math.max(floorAll, arBefore + gain));
   } else if (!together && !actNow) { arNow = Math.max(floorAll, arBefore - 1); }
   else { arNow = Math.max(floorAll, arBefore); }
   var orgCount = actStarted ? 0 : clampN(S.orgasms || 0, 0, 99), orgasmNow = false, soloRelease = false;
