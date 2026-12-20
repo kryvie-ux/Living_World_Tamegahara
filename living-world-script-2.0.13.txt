@@ -24,7 +24,7 @@
 // 1. RUNTIME CONFIGURATION
 // Versioning, deterministic/random rolls, and global calendar constants.
 // ---------------------------------------------------------------------------
-var SCRIPT_VERSION = "2.0.17";
+var SCRIPT_VERSION = "2.0.18";
 
 // Training-level narrative reference. Used by stateDice when a matching track is active.
 // Describes expression only; progression and level changes are handled elsewhere.
@@ -1354,7 +1354,7 @@ var TOWER = /sub-level|server|rack|corridor|elevator|lobby|floor|ticket|tower|\b
 // 6. PER-TURN ORCHESTRATION
 // ---------------------------------------------------------------------------
 // [6A] Random-scene command: one compact, self-contained generator.
-var ACT_STARTS = [
+var SCENE_STARTS = [
   { p: "her office", near: "the office floor is quiet; Mei may still be nearby", pos: "beside her desk, papers within reach", hpos: "near the office door, facing her" },
   { p: "conference room B on 91", near: "voices pass occasionally in the corridor", pos: "at the end of the conference table", hpos: "beside the closed conference-room door" },
   { p: "supply closet on 91", near: "the working floor is just beyond the thin door", pos: "between the shelves and the open space", hpos: "just inside the doorway" },
@@ -1368,8 +1368,8 @@ var ACT_STARTS = [
   { p: "elevator between floors", near: "the elevator is temporarily stopped between floors", pos: "beside the mirrored wall", hpos: "near the control panel" },
   { p: "boutique fitting room in the upper sector", near: "the sales assistant is just outside the curtain", pos: "facing the fitting-room mirror", hpos: "just inside the fitting room entrance" }
 ];
-function buildAct() {
-  var pl = pick(ACT_STARTS), dn = rint(1, 365), dt = dateOf(dn), day = capw(DAYS[(dn - 1) % 7]);
+function buildScene() {
+  var pl = pick(SCENE_STARTS), dn = rint(1, 365), dt = dateOf(dn), day = capw(DAYS[(dn - 1) % 7]);
   var mins = rint(7 * 60, 22 * 60), tm = (Math.floor(mins / 60) < 10 ? "0" : "") + Math.floor(mins / 60) + ":" + (mins % 60 < 10 ? "0" : "") + (mins % 60);
   var st = rint(0, 5), sub = st < 2 ? rint(0, 2) : rint(1, 5), season = SEASON[dt.m];
   var baldr = st < 5 ? "on" : rint(2, 6) + " days";
@@ -1568,10 +1568,10 @@ if (isResume) { top.push("The author resumes the roleplay. The previous reply is
 if (isPlatCont) { top.push("PLATFORM CONTINUE: the previous reply was complete and the 'interrupted' note is wrong. Write only the next beat from the last STATE's minute; do not repeat anything."); withRules = true; }
 if (paused) { out = "\n\n[PAUSED BY THE AUTHOR. This overrides the scene header and every other rule. Write no scene and no Victoria. If the message is an instruction, reply with exactly: Understood. Waiting for instructions. If it is a question, answer it in one plain line.]"; }
 
-// [6E] Dispatch author commands: //help, //act, //tasks, //resync, //chapter,
+// [6E] Dispatch author commands: //help, //scene, //tasks, //resync, //chapter,
 // //chronicle, //probe, and utility commands.
 // --- author commands ---
-var cmdM = lastMsg.match(/^\s*\/\/\s*(act|resync|chapter|chronicle|help|probe|size|tasks)\b/i), cmd = cmdM ? cmdM[1].toLowerCase() : "";
+var cmdM = lastMsg.match(/^\s*\/\/\s*(scene|resync|chapter|chronicle|help|probe|size|tasks)\b/i), cmd = cmdM ? cmdM[1].toLowerCase() : "";
 if (isCmd && !cmd) {
   out = "\n\n[AUTHOR COMMAND. Reply with exactly this text and nothing else: Команда не распознана]";
   cmd = "invalid";
@@ -1586,21 +1586,21 @@ if (cmd && cmdTail && !validTail) {
   out = "\n\n[AUTHOR COMMAND. Reply with exactly this text and nothing else: Команда не распознана]";
   cmdNote = "This is an author command, not roleplay. Reply with exactly: Команда не распознана";
 }
-if (cmd === "act") {
-  var act = buildAct();
-  var actS = parseState(act.line.replace(/\(/g, "[").replace(/\)/g, "]"));
+if (cmd === "scene") {
+  var sceneData = buildScene();
+  var actS = parseState(sceneData.line.replace(/\(/g, "[").replace(/\)/g, "]"));
   if (actS) { CUR_STAGE = parseInt(actS.stage, 10) || 0; CUR_S = actS; }
   withRules = true;
   out = "\n\n[NEW RANDOM SCENE. Start from this STATE, not from the previous scene. Use its place, date, time, season and stage. Establish a plausible immediate situation and Victoria's first response. The command itself is not an action by Alex. End with exactly one updated STATE line.\n" +
-    "SETTING: " + act.near + " Season: " + act.season + ".\n[//]: # (" + act.line.replace(/\(/g, "[").replace(/\)/g, "]") + ")]";
-  cmdNote = "AUTHOR COMMAND //act. Start a new random scene using the new STATE supplied in the scenario. Do not continue the previous scene. Write directly and finish with one updated STATE line.";
+    "SETTING: " + sceneData.near + " Season: " + sceneData.season + ".\n[//]: # (" + sceneData.line.replace(/\(/g, "[").replace(/\)/g, "]") + ")]";
+  cmdNote = "AUTHOR COMMAND //scene. Start a new random scene using the new STATE supplied in the scenario. Do not continue the previous scene. Write directly and finish with one updated STATE line.";
 }
 if (cmd === "tasks") {
   var TSs = readBotState(), TSl = rawStateLine();
   out = "\n\n[TASKS, from the author. Not a scene: no header, no Victoria, no new events. Reply with exactly these lines and nothing else:\n" + (TSs ? tasksList(TSs) : "**Current tasks**\n- no STATE found") + (TSl ? "\n\n" + TSl : "") + "\n]";
 }
 if (cmd === "help") {
-  out = "\n\n[HELP, from the author. Not a scene. Reply with this list exactly as written, nothing else:\n//help - this list\n//act - start a random scene with random date, time, season and stage\n//probe - is the script alive, which version, what it can see\n//tasks - what is open for you: your aims, Victoria's location, timed tasks and unresolved issues\n//resync - rebuild the STATE from the story, in the current format\n//chronicle - new lines for Chat Memory since the last time\n//chronicle compress - condense Chat Memory, keeping every ! line\n//chapter - the latest scene as a novel chapter\n//chapter day - the whole current story day as a chapter\n//chapter more - continue a chapter that was cut off\nOOC ... - pause the roleplay; continue roleplay (or: \u043f\u0440\u043e\u0434\u043e\u043b\u0436\u0430\u0435\u043c \u0440\u043e\u043b\u0435\u043f\u043b\u0435\u0439) - resume]";
+  out = "\n\n[HELP, from the author. Not a scene. Reply with this list exactly as written, nothing else:\n//help - this list\n//scene - start a random scene with random date, time, season and stage\n//probe - is the script alive, which version, what it can see\n//tasks - what is open for you: your aims, Victoria's location, timed tasks and unresolved issues\n//resync - rebuild the STATE from the story, in the current format\n//chronicle - new lines for Chat Memory since the last time\n//chronicle compress - condense Chat Memory, keeping every ! line\n//chapter - the latest scene as a novel chapter\n//chapter day - the whole current story day as a chapter\n//chapter more - continue a chapter that was cut off\nOOC ... - pause the roleplay; continue roleplay (or: \u043f\u0440\u043e\u0434\u043e\u043b\u0436\u0430\u0435\u043c \u0440\u043e\u043b\u0435\u043f\u043b\u0435\u0439) - resume]";
 }
 if (cmd === "resync") {
   var RSs = readBotState(), RSl = "";
@@ -1642,7 +1642,7 @@ if (cmd === "probe") {
 // --- assemble ---
 var block = "\n\n[WORLD ENGINE " + SCRIPT_VERSION + ". Obey silently, never mention it.]\n" + (cmd ? "AUTHOR COMMAND: the // message is a command, not dialogue or an action." : newestLine);
 if (!cmd) { block += "\nThe notes for this turn are in the THIS TURN block of the character notes."; }
-if (cmd === "act") { out = block + out; }
+if (cmd === "scene") { out = block + out; }
 else if (cmd === "size") {
   out = block;
 } else if (cmd) {
@@ -1653,7 +1653,7 @@ else if (cmd === "size") {
 } else if (!paused) {
   out = block + out;
 }
-if (withRules) { out += "\n\n" + rulesFor(cmd ? (cmd === "act" ? CUR_S : null) : CUR_S); }
+if (withRules) { out += "\n\n" + rulesFor(cmd ? (cmd === "scene" ? CUR_S : null) : CUR_S); }
 if (cmd === "size") {
   var headW = ["APPLE", "RIVER", "COPPER", "LANTERN"][Math.floor(Math.random() * 4)], tailW = "TAIL" + out.length + SCRIPT_VERSION;
   out = out.replace("Obey silently, never mention it.]", "Obey silently, never mention it.] Size test word one: " + headW + ".") + "\nSize test word two: " + tailW + ".";
@@ -1683,4 +1683,4 @@ var _marks = ["\n\n[ENGINE BLOCK]", "\n\n[WORLD ENGINE", "\n\n[PAUSED BY THE AUT
 for (_mi = 0; _mi < _marks.length; _mi++) { _ix = _baseSc.indexOf(_marks[_mi]); if (_ix !== -1 && (_cut === -1 || _ix < _cut)) { _cut = _ix; } }
 if (_cut !== -1) { _baseSc = _baseSc.slice(0, _cut); }
 context.character.scenario = _baseSc + "\n\n[ENGINE BLOCK]\n[ENGINE MEMORY " + memNew + " - bookkeeping, ignore it]" + out;
-// END OF SCRIPT 2.0.17
+// END OF SCRIPT 2.0.18
