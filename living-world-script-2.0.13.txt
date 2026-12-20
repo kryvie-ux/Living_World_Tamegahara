@@ -1661,6 +1661,7 @@ if (cmd === "act") {
   var tokens = rawAct ? rawAct.split(" ") : [], sceneId = "", placeId = "", eventId = "", stF = 0, seedN = 0, seedSeen = false, badAct = "", ai, tok;
   for (ai = 0; ai < tokens.length; ai++) {
     tok = tokens[ai];
+    if (ai === tokens.length - 1 && ["scene","type","place","event","stage","seed"].indexOf(tok) !== -1) { continue; }
     if (tok === "seed" && ai + 1 < tokens.length && /^\d+$/.test(tokens[ai + 1])) {
       if (seedSeen) { badAct = "duplicate seed"; break; }
       seedSeen = true; seedN = parseInt(tokens[++ai], 10);
@@ -1693,7 +1694,7 @@ if (cmd === "act") {
   if (!rawAct) {
     actMenuText = "Which kind of act would you like to start?\n\nSCENE TYPE — //act scene work|private|public|social|transit\n- work: workplace encounter\n- private: private encounter\n- public: public or semi-public encounter\n- social: social occasion\n- transit: in transit\n\nPLACE — //act place office|conference|closet|stairwell|limo|bathroom|hotel|nightclub|alley|racks|elevator|fitting|car\n\nEVENT — //act event deadline|interruption|privacy|arrival|pretext\n- deadline: time pressure\n- interruption: possible interruption\n- privacy: privacy at risk\n- arrival: unexpected arrival\n- pretext: ordinary pretext\n\nSTAGE — //act stage 3|4|5\nSEED — //act seed 4821 (optional; reproduces the same conditions)\n\nYou can combine options in any order, for example: //act scene private place limo event privacy stage 4. Short forms still work: //act limo, //act office, //act nightclub.";
     cmd = "actmenu"; ackTag = "//act";
-    out = "\\n\\n[ACT MENU, from the author. Not a scene. Ask which kind of act the player wants and show this list exactly; do not start a scene, invent a STATE, or add an ACK:\\n" + actMenuText + "\\n]";
+    out = "\n\n[ACT MENU, from the author. Not a scene. Ask which kind of act the player wants and show this list exactly; do not start a scene, invent a STATE, or add an ACK:\n" + actMenuText + "\n]";
   } else if (!badAct && (tokens.length === 1 && ["scene","type","place","event","stage","seed"].indexOf(tokens[0]) !== -1)) {
     var menuKey = tokens[0];
     actMenuText = menuKey === "scene" || menuKey === "type"
@@ -1706,7 +1707,7 @@ if (cmd === "act") {
             ? "Choose a stage: 3 | 4 | 5."
             : "Enter a positive integer seed, for example: //act seed 4821.";
     cmd = "actmenu"; ackTag = "//act";
-    out = "\\n\\n[ACT MENU, from the author. Not a scene. Show this prompt exactly and wait for the player's choice; do not start a scene, invent a STATE, or add an ACK:\\n" + actMenuText + "\\n]";
+    out = "\n\n[ACT MENU, from the author. Not a scene. Show this prompt exactly and wait for the player's choice; do not start a scene, invent a STATE, or add an ACK:\n" + actMenuText + "\n]";
   }
   if (cmd === "act") {
   if (!badAct) {
