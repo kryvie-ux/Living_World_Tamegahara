@@ -702,8 +702,9 @@ function stateDice(S) {
   var d = [], t = [], wk = !/^s/i.test(S.day), stN = parseInt(S.stage, 10) || 0, together = !S.apart, wordsNow = false, quietK = "";
   var ACT_START_RX = /\b(kiss|kisses|kissed|fondle|fondles|fondled|caress|caresses|caressed|stroke|strokes|stroked|finger|fingers|fingered|penetrat\w*|fuck|fucks|fucked|fucking|intercourse|masturbat\w*|handjob|blow ?job|suck|sucks|sucking|deep ?throat|anal sex|vaginal sex|cunnilingus|rimming|sexting|dirty talk|phone sex|cybersex|orgasm|climax)\b|\b(touch|touches|touched|rub|rubs|rubbed|press|presses|pressed)\b[^.!?]{0,45}\b(breast|breasts|nipples?|chest|tits|thighs?|pussy|vagina|clit|clitoris|crotch|ass|genitals?)\b/i;
   var ACT_END_RX = /\b(stop the act|end the act|we(?:'re| are) done|pull(?:s|ed)? away|step(?:s|ped)? back|walk(?:s|ed)? away|leave(?:s|d)? her|i stop|i let go|that's enough|enough for now|finish the scene)\b/i;
-  var actWas = /^1$/.test(String(S.act || "0")), actStarted = !actWas && ACT_START_RX.test(lastMsg);
-  var actEnding = actWas && (ACT_END_RX.test(lastMsg) || LEAVE.test(lastMsg)), actNow = actWas && !actEnding;
+  var actEventText = lastMsg + " " + lastBotText();
+  var actWas = /^1$/.test(String(S.act || "0")), actStarted = !actWas && ACT_START_RX.test(actEventText);
+  var actEnding = actWas && (ACT_END_RX.test(actEventText) || LEAVE.test(lastMsg)), actNow = actWas && !actEnding;
   if (actStarted) { actNow = true; }
   var inAct = actNow, rails = together && /^none/i.test(trim(String(S.f.orders || "none"))) && /^none/i.test(trim(String(S.f.habit || "none")));
   function setApart(v) { S.apart = v; together = !v; inAct = actNow; rails = together && /^none/i.test(trim(String(S.f.orders || "none"))) && /^none/i.test(trim(String(S.f.habit || "none"))); }
@@ -1361,7 +1362,7 @@ function fragment(r, S, stN, sexy, msg) {
     if (/^on/i.test(String(S.f.baldr || "on"))) { r = cutPart(r, "With Baldr dry", ""); }
   } else if (r.indexOf("FIELDS:") === 0) {
     if (stN < 2) { r = cutPart(r, "training: 'mouth", "'act xN; ...'. "); }
-    if (String(S.act || "0") !== "1") { r = cutPart(r, "intr: interruptions", "a new act begins. "); }
+    if (S.arousal < 4 && String(S.act || "0") !== "1") { r = cutPart(r, "intr: interruptions", "a new act begins. "); }
     if (/^none/i.test(String(S.call || "none")) && !/\b(call|phone|ring|dial)\b/i.test(msg)) { r = cutPart(r, "call: who is on the line", "or none. "); }
     if (!/\bRin\b|women|woman/i.test(msg + " " + String(S.f.rin || "") + " " + String(S.kinks || "")) || /^none/i.test(String(S.f.rin || "none")) && !/\bRin\b/i.test(msg)) { r = cutPart(r, "bi 0-5:", "latent to kinks. "); }
   } else if (r.indexOf("SPACE:") === 0) {
@@ -1395,7 +1396,7 @@ function rulesFor(S) {
     "THE BUTTON": !S.apart && herOffice(S.place),
     "AROUSAL": stN >= 2 || sexy || S.arousal > 0 || String(S.act || "0") === "1",
     "KINKS": stN >= 2,
-    "INTERRUPTIONS": String(S.act || "0") === "1" || !/^0/.test(S.intr) || sexy,
+    "INTERRUPTIONS": S.arousal >= 4 || String(S.act || "0") === "1" || !/^0/.test(S.intr) || sexy,
     "APART": S.apart || LEAVE.test(msg),
     "THE TOWER TALKS": !/^\s*nobody/i.test(String(S.knows || S.f.knows || "nobody")),
     "NEW DAY": S.h >= 20 || S.h < 9 || S.apart || DAYPASS.test(msg)
