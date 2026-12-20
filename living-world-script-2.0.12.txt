@@ -532,6 +532,7 @@ function parseState(text) {
     if (!/\bnipples?\b/i.test(String(f.latent || ""))) { f.latent = (f.latent && !/^none$/i.test(f.latent) ? f.latent + ", " : "") + "nipples " + oldNippleLevel; }
     f.kinks = String(f.kinks).replace(/\s*[,;]?\s*nipples?\s*\d?/i, "").replace(/^\s*[,;]\s*|\s*[,;]\s*$/g, "").replace(/^\s+|\s+$/g, "") || "none";
   }
+  if (!/\bnipples?\b/i.test(String(f.latent || ""))) { f.latent = (f.latent && !/^none$/i.test(f.latent) ? f.latent + ", " : "") + "nipples 1"; }
   if (f.him) { f.him = String(f.him).replace(/,?\s*holds five years over her/i, ", holds her secret"); }
   if (f.open) { f.open = String(f.open).replace(/what he holds over her - (the |his )?words about five years ago/ig, "what he holds over her - what he said he knows"); }
   if (f.access) { f.access = String(f.access).replace(/\btelemetry\b/ig, "vitals").replace(/\bretinal feed\b/ig, "eye buffer"); }
