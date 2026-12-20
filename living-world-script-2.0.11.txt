@@ -1,5 +1,11 @@
 // ===== START: EDIT ONLY HERE. Type in English between the quotes; no double quotes inside. Empty "" adds nothing. =====
 var LEVEL_TEXT = {
+  "general level 0": { technique: "unpractised, uncertain, needs clear guidance, loses rhythm easily", confidence: "hesitant, waits for reassurance", cues: "stops to check, follows rather than leads" },
+  "general level 1": { technique: "basic control, can maintain a simple rhythm with guidance", confidence: "cautious but willing to try", cues: "checks reactions, needs reassurance" },
+  "general level 2": { technique: "steady and responsive, adjusts to cues", confidence: "growing, less self-conscious", cues: "begins to anticipate, occasionally acts without prompting" },
+  "general level 3": { technique: "controlled, adapts pace and pressure deliberately", confidence: "assured and engaged", cues: "reads reactions and adjusts on her own" },
+  "general level 4": { technique: "skilled, sets a deliberate pace and guides the interaction", confidence: "confident, knows what works", cues: "initiates adjustments and directs when she chooses" },
+  "general level 5": { technique: "expert, adapts instantly and leads without hesitation", confidence: "fully assured", cues: "controls the rhythm and anticipates every change" },
   "mouth level 0":     { technique: "no rhythm, poor control, stops often, needs step-by-step guidance, makes mistakes often, cannot swallow - gags and pulls back immediately", confidence: "near zero, hesitant, waits for explicit instruction,  refuses to swallow", cues: "clumsy, unsure, glances for direction, never initiates,  spits or stops" },
   "mouth level 1":     { technique: "basic, short, cautious, shallow, breaks pace easily, makes mistakes, swallowing only on direct instruction, struggles, gags once or twice", confidence: "low, seeks approval, adjusts only when told, dreads the swallow", cues: "glances up for reassurance, does not initiate, stops when uncertain, , needs a moment to recover after" },
   "mouth level 2":     { technique: "holds steady rhythm for a while, then tires, starts adjusting on her own; manages to swallow with effort, one or two, needs a pause after", confidence: "curious, responsive, occasionally continues unprompted", cues: "reads reactions, changes tempo, breathes through the nose, small pauses, not automatic with the swallow" },
@@ -28,7 +34,7 @@ var LEVEL_TEXT = {
 // Everything else is the bot's own judgement, from the character notes and the lorebook.
 // TEST: send  //probe   HELP: send  //help
 
-var SCRIPT_VERSION = "2.0.11";
+var SCRIPT_VERSION = "2.0.12";
 var SEED = 0;
 function rnd() {
   if (SEED > 0) { SEED = (SEED * 16807) % 2147483647; return (SEED - 1) / 2147483646; }
@@ -529,7 +535,11 @@ function parseState(text) {
   s.needs = f.needs || "";
   s.tension = f.tension !== undefined ? (parseInt(f.tension, 10) || 0) : Math.min(10, 2 * (parseInt((String(s.needs).match(/tension\s*(\d+)/i) || [0, 0])[1], 10) || 0)); s.cycle = f.cycle || ""; s.daynum = parseInt(f.daynum, 10) || 0; s.dave = f.dave || "-";
   s.intr = f.intr || "0"; s.call = f.call || "none"; s.knows = f.knows || "nobody"; s.done = f.done || "none";
-  s.training = f.training || ""; s.kinks = f.kinks || "none"; s.changed = f.changed || "nothing"; s.bi = parseInt(f.bi, 10) || 0;
+   s.training = f.training || ""; s.kinks = f.kinks || "none"; s.changed = f.changed || "nothing"; s.bi = parseInt(f.bi, 10) || 0;
+  s.contraception = f.contraception || "condoms 0@drawer, pill 0, risk none, crisis none, implant none";
+  s.vknow = f.vknow || "condoms unchecked, missing unknown, thief unknown";
+  s.aftermath = f.aftermath || "none"; s.purchases = f.purchases || "none";
+  s.suspicion = f.suspicion || "Dave 0"; s.requests = f.requests || "none";
   s.stage = String(clampN(parseInt(s.stage, 10), 0, 5)); s.submission = clampN(s.submission, 0, 5); s.arousal = clampN(s.arousal, 0, 10); s.tension = clampN(s.tension, 0, 10); s.bi = clampN(s.bi, 0, 5);
   return s;
 }
@@ -593,8 +603,8 @@ function openW(x) {
   if (/rin files|dave|risk|sethi|wellness|guard|security|report|counterintelligence|port|footage|badge|\bhr\b|police|clinic|meridian/i.test(x)) { return 2; }
   return 1;
 }
-var CANON = ["baldr", "stage", "submission", "bi", "tension", "arousal", "act", "orgasms", "stim", "wears", "changed", "face", "orders", "habit", "pos", "hpos", "room", "open", "knows", "lies", "evidence", "rin", "name", "call", "on her", "cycle", "away", "daynum", "intr", "training", "kinks", "latent", "done"];
-var CANON_DEF = { baldr: "on", stage: "0", submission: "0", bi: "0", tension: "0", arousal: "0", act: "0", orgasms: "0", stim: "none", wears: "-", changed: "nothing", face: "work makeup, fresh", orders: "none", habit: "none yet", pos: "-", hpos: "-", room: "-", open: "none", knows: "nobody", lies: "none", evidence: "none", rin: "none", name: "unknown", call: "none", "on her": "nothing", cycle: "-", away: "0", daynum: "1", intr: "0", training: "mouth level 0 0/3, receiving level 0 0/3, anal level 0 0/3", kinks: "none", latent: "none", done: "none" };
+var CANON = ["baldr", "stage", "submission", "bi", "tension", "arousal", "act", "orgasms", "stim", "wears", "changed", "face", "orders", "habit", "pos", "hpos", "room", "open", "knows", "lies", "evidence", "rin", "name", "call", "on her", "cycle", "away", "daynum", "intr", "training", "kinks", "latent", "done", "contraception", "vknow", "aftermath", "purchases", "suspicion", "requests"];
+var CANON_DEF = { baldr: "on", stage: "0", submission: "0", bi: "0", tension: "0", arousal: "0", act: "0", orgasms: "0", stim: "none", wears: "-", changed: "nothing", face: "work makeup, fresh", orders: "none", habit: "none yet", pos: "-", hpos: "-", room: "-", open: "none", knows: "nobody", lies: "none", evidence: "none", rin: "none", name: "unknown", call: "none", "on her": "nothing", cycle: "-", away: "0", daynum: "1", intr: "0", training: "general level 0 0/3, mouth level 0 0/3, receiving level 0 0/3, anal level 0 0/3", kinks: "none", latent: "none", done: "none", contraception: "condoms 0@drawer, pill 0, risk none, crisis none, implant none", vknow: "condoms unchecked, missing unknown, thief unknown", aftermath: "none", purchases: "none", suspicion: "Dave 0", requests: "none" };
 var OUT_LABEL = { rin: "rival", baldr: "capsule" };
 var CANON_BARE = { baldr: 1, stage: 1, submission: 1, bi: 1 };
 function dressText(list, m) {
@@ -700,10 +710,14 @@ function hm(h, m) { h = ((parseInt(h, 10) || 0) % 24 + 24) % 24; m = ((parseInt(
 // --- the turn, from the bot's last STATE ---
 function stateDice(S) {
   var d = [], t = [], wk = !/^s/i.test(S.day), stN = parseInt(S.stage, 10) || 0, together = !S.apart, wordsNow = false, quietK = "";
-  var ACT_START_RX = /\b(kiss|kisses|kissed|fondle|fondles|fondled|caress|caresses|caressed|stroke|strokes|stroked|finger|fingers|fingered|penetrat\w*|fuck|fucks|fucked|fucking|intercourse|masturbat\w*|handjob|blow ?job|suck|sucks|sucking|deep ?throat|anal sex|vaginal sex|cunnilingus|rimming|sexting|dirty talk|phone sex|cybersex|orgasm|climax)\b|\b(touch|touches|touched|rub|rubs|rubbed|press|presses|pressed)\b[^.!?]{0,45}\b(breast|breasts|nipples?|chest|tits|thighs?|pussy|vagina|clit|clitoris|crotch|ass|genitals?)\b/i;
+  var ACT_START_RX = /\b(fondle|fondles|fondled|caress|caresses|caressed|stroke|strokes|stroked|finger|fingers|fingered|penetrat\w*|fuck|fucks|fucked|fucking|intercourse|masturbat\w*|handjob|blow ?job|suck|sucks|sucking|deep ?throat|anal sex|vaginal sex|oral sex|cunnilingus|rimming|sexting|dirty talk|phone sex|cybersex|erotic message)\b|\b(touch|touches|touched|rub|rubs|rubbed|press|presses|pressed)\b[^.!?]{0,45}\b(breast|breasts|nipples?|chest|tits|thighs?|pussy|vagina|clit|clitoris|crotch|ass|genitals?)\b/i;
   var ACT_END_RX = /\b(stop the act|end the act|we(?:'re| are) done|pull(?:s|ed)? away|step(?:s|ped)? back|walk(?:s|ed)? away|leave(?:s|d)? her|i stop|i let go|that's enough|enough for now|finish the scene)\b/i;
-  var actEventText = lastMsg + " " + lastBotText();
-  var actWas = /^1$/.test(String(S.act || "0")), actStarted = !actWas && ACT_START_RX.test(actEventText);
+  var actEventText = lastMsg;
+  var actWas = /^1$/.test(String(S.act || "0")), actStarted = !actWas && ACT_START_RX.test(lastMsg);
+  var USER_ORGASM_INTENT_RX = /\b(can i|may i|let me|i want to|i need to|i am about to|i\x27m about to|am i allowed to|could i)\b[^.!?]{0,45}\b(come|cum|finish|orgasm|climax)\b/i;
+  var USER_ORGASM_RX = /\b(i (?:just )?(?:came|have come|cum|finished|orgasmed|climaxed)|i\x27ve (?:come|finished)|i have (?:come|finished))\b/i;
+  var userOrgasmNow = USER_ORGASM_RX.test(lastMsg) && !USER_ORGASM_INTENT_RX.test(lastMsg);
+  var userOrgasmIntent = USER_ORGASM_INTENT_RX.test(lastMsg);
   var actEnding = actWas && (ACT_END_RX.test(actEventText) || LEAVE.test(lastMsg)), actNow = actWas && !actEnding;
   if (actStarted) { actNow = true; }
   var inAct = actNow, rails = together && /^none/i.test(trim(String(S.f.orders || "none"))) && /^none/i.test(trim(String(S.f.habit || "none")));
@@ -1029,20 +1043,19 @@ function stateDice(S) {
       if (new RegExp(kk, "i").test(actS)) {
         kc = kk === "nipples" ? ((String(S.done).match(/nipples?\s*x\s*(\d+)/i) || [0, "1"])[1] | 0) : ((actS.match(new RegExp(kk + "\\s*(\\d+)", "i")) || [0, "1"])[1] | 0);
         ks = kinkStrength(kc); kIn.push(kk + " " + ks); if (kk !== "nipples") { kCnt.push(kk + " " + (kc + 1)); }
-      } else if (stN === 1 && new RegExp(kk, "i").test(latS)) { quietK = quietK || kk; continue; } else if (stN >= 2 && new RegExp(kk, "i").test(latS)) { ks = 1; kIn.push(kk + " 1, latent - if she notices it on the page, it moves to kinks as '" + kk + " 1'"); }
+      } else if (new RegExp(kk, "i").test(latS)) { ks = 1; kIn.push(kk + " 1, pre-existing preference"); }
       else { continue; }
       if (ks > kFloor) { kFloor = ks; }
     }
     if (kHit.nipples) {
-      var nLv = (actS.match(/nipples?\s*(\d)/i) || [0, /nipple/i.test(actS) ? "1" : "0"])[1] | 0;
+      var nMatch = (actS + " " + latS).match(/nipples?\s*(\d)/i), nLv = nMatch ? parseInt(nMatch[1], 10) : (/nipple/i.test(actS + " " + latS) ? 1 : 0);
       var nDone = (String(S.done).match(/nipples?\s*x\s*(\d+)/i) || [0, "0"])[1] | 0;
       var nTxt = ["", "she knows it and hates it", "under a pull her body leans after it", "a pull is an order - she goes where she is led by it", "pulled, she must: her body moves after the hand before she has decided, and a pull alone brings her to the edge"];
       if (nLv >= 1) {
         t.push("NIPPLES AT LEVEL " + nLv + ": " + nTxt[Math.min(4, nLv)] + ". Write nipples x" + (nDone + 1) + " in done.");
-        if (nLv < 4 && nDone >= 3 * nLv && rnd() < 0.3) { t.push("NIPPLES ROLL: the level rises in this reply - write 'nipples " + (nLv + 1) + "' in kinks; from now: " + nTxt[nLv + 1] + "."); }
-      } else if (/nipple/i.test(latS)) { t.push("NIPPLES: write nipples x" + (nDone + 1) + " in done; if she notices it on the page, it moves to kinks as 'nipples 1'."); }
-      if (/danger/i.test(S.cycle)) { t.push("HER BREASTS TODAY, a dangerous day: more sensitive - she feels every touch there sooner."); }
-      else if (/after/i.test(S.cycle)) { t.push("HER BREASTS TODAY, after the dangerous days: they ache - a pull hurts first (PAIN), a gentle touch still works."); }
+        if (nLv < 4 && nDone >= 3 * nLv && rnd() < 0.3) { t.push("NIPPLES ROLL: the level rises in this reply - write 'nipples " + (nLv + 1) + "' in latent (keep it out of kinks); from now: " + nTxt[nLv + 1] + "."); }
+      } else if (/nipple/i.test(latS)) { t.push("NIPPLES: this is already a pre-existing preference. Keep it in latent; write nipples x" + (nDone + 1) + " in done."); }
+      if (/danger/i.test(S.cycle)) { t.push("HER BREASTS TODAY, a dangerous day: more sensitive. Direct nipple/breast stimulation adds an additional +1 Arousal on top of the ordinary NIPPLES +1."); }
     }
     if (kIn.length) { t.push("IN PLAY NOW: " + kIn.join("; ") + ". The strongest holds a floor under her arousal while it is in play - it does not add every reply; the others make her come faster instead. She does not know why her body answers."); }
   }
@@ -1053,13 +1066,13 @@ function stateDice(S) {
   var mouthStim = !analStim && /\b(blow ?job|suck(ing|s)? (me|him|it)|deep ?throat|her mouth on (me|him)|use your mouth on)\b/i.test(lastMsg);
   var receivingStim = !analStim && !mouthStim && /\b(vaginal|vagina|penetrat\w*|inside (you|her)|fuck(s|ing)? (you|her)|cock (in|inside) (you|her)|make love)\b/i.test(lastMsg);
   var stimKind = analStim ? "anal" : mouthStim ? "mouth" : receivingStim ? "receiving" : "general";
-  var isStim = stimRx.test(lastMsg) || kIn.length > 0;
+  var isStim = !userOrgasmNow && !userOrgasmIntent && (stimRx.test(lastMsg) || kIn.length > 0);
   var painNow = /\b(pain|painful|hurt|hurts|hurting|bruise|bruises|bruised|slap|slapped|slaps|spank|spanked|spanks|bite|bites|biting|pinch|pinches|pinched|twist|twists|twisted|clamp|clamps|clamped|tear|tearing|force|forced)\b/i.test(lastMsg) &&
-    !/\b(spanking|nipples?)\b/i.test(String(S.kinks || "") + " " + String(S.f.latent || ""));
+    !/\bspanking\b/i.test(String(S.kinks || "") + " " + String(S.f.latent || ""));
   var skillMatch = trainingText.match(new RegExp("\\b" + stimKind + "\\s*(?:level\\s*)?(\\d)", "i"));
   var skillLevel = skillMatch ? clampN(skillMatch[1], 0, 5) : 0;
-  var skillGate = stimKind === "mouth" ? 2 : stimKind === "anal" ? 3 : 0;
-  var canOrgasm = stimKind === "general" || skillLevel >= skillGate;
+  var skillGate = stimKind === "mouth" ? 2 : stimKind === "anal" ? 3 : 1;
+  var canOrgasm = skillLevel >= skillGate;
   var sustained = isStim && /\b(keep|keeps|keeping|continue|continues|continuing|still|same pace|without stopping)\b/i.test(lastMsg) && String(S.stim || "none") === stimKind;
   var gain = 0;
   if (skipMin > 0) { arNow = floorAll; }
@@ -1067,18 +1080,22 @@ function stateDice(S) {
   else if (isStim) {
     gain = sustained ? 0 : 1;
     if (stimKind !== "general" && skillLevel >= skillGate) { gain += Math.floor(Math.max(0, skillLevel - skillGate) / 2); }
-    gain += Math.max(0, kIn.length - 1);
+    var otherKinksInPlay = kIn.filter(function (x) { return !/\bnipples?\b/i.test(x); }).length;
+    gain += Math.max(0, otherKinksInPlay - 1);
+    var nippleStim = /\b(nipple|nipples|breast|breasts|tits)\b/i.test(lastMsg);
+    var nippleKnown = /\bnipples?\b/i.test(String(S.f.latent || "") + " " + String(S.kinks || ""));
+    if (nippleStim && nippleKnown) { gain += 1; if (/danger/i.test(S.cycle)) { gain += 1; } }
     arNow = Math.min(10, Math.max(floorAll, arBefore + gain));
   } else if (!together && !actNow) { arNow = Math.max(floorAll, arBefore - 1); }
   else { arNow = Math.max(floorAll, arBefore); }
   var orgCount = actStarted ? 0 : clampN(S.orgasms || 0, 0, 99), orgasmNow = false, soloRelease = false;
   if ((actNow || actEnding) && isStim && arNow >= 10 && canOrgasm) {
     orgCount++; orgasmNow = true; arNow = 6;
-    t.push("ORGASM: the threshold is reached during the act. Count one orgasm, set arousal to 6, and continue the same act; do not end it or reset the act counter.");
+    t.push("ORGASM STOP: Victoria has reached orgasm in this reply. Count it, set arousal to 6, keep act=1 and orgasms updated in STATE, but END THE RESPONSE AT THE ORGASM. Do not narrate cleanup, further stimulation, dialogue after it, or any next beat. The user gets the next turn.");
   }
   if (!actNow && !actEnding && isStim && arNow >= 10) {
     soloRelease = true; arNow = floorAll;
-    t.push("AROUSAL RELEASE OUTSIDE AN ACT: at 10 she seeks and gets a private or otherwise plausible release herself or with someone else, according to where she is and who is available. Show the choice and its consequence; after satisfaction arousal resets to the current floor (" + floorAll + ").");
+    t.push("AROUSAL RELEASE OUTSIDE AN ACT: at 10 she may reach orgasm through a plausible private choice. If she does, show only the orgasm and STOP THE RESPONSE THERE; do not continue into cleanup or another beat. Reset arousal to the current floor (" + floorAll + ") and preserve the event in STATE.");
   }
   if (actEnding) {
     arNow = Math.max(floorAll, orgCount > 0 ? 0 : Math.min(10, arNow + 1));
@@ -1086,7 +1103,9 @@ function stateDice(S) {
     t.push("ACT ENDS: close the sexual activity now. She had " + orgCount + " orgasm(s) during this act; " + (orgCount > 0 ? "set arousal to 0 before applying the floor." : "increase arousal by 1 because she did not reach orgasm.") + " Keep the completed act's orgasm count in STATE; the next act starts it at 0.");
   }
   if (actStarted) { t.push("ACT STARTS: set act 1 and orgasms 0. This flag is independent of arousal and remains 1 until an explicit end or a time skip."); }
-  if (actNow) { t.push("ACT CONTINUES: act remains 1 regardless of arousal level. At arousal 10, orgasm is available for general stimulation and for Receiving from level 0, Mouth from level 2, or Anal from level 3. Higher skill levels and additional kinks in play increase the gain per stimulating action."); }
+  if (userOrgasmIntent) { t.push("USER ORGASM REQUEST/INTENT: he has asked or expressed a wish, not reported an event. Do not write an orgasm for him or treat it as completed. Victoria answers according to relationship stage and the relevant skill: Mouth 0 refuses if he asks for oral; other skills and stages govern her response. The scene continues after her answer."); }
+  if (userOrgasmNow) { t.push("USER ORGASM ALREADY HAPPENED: the user explicitly narrated his own orgasm. Accept only that event as fact; Victoria reacts to it, then STOP the response immediately. Do not add any further action or words for him, and do not continue the scene past the event."); }
+  if (actNow) { t.push("ACT CONTINUES: act remains 1 regardless of arousal level. At arousal 10, orgasm is available only at General 1+, Receiving 1+, Mouth 2+, Anal 3+. When Victoria orgasms, stop the response at that moment; the act remains open for the user to resume in a later turn."); }
   if (floorAll > 0) { t.push("AROUSAL FLOOR " + floorAll + " (" + flrW.concat(kIn.length ? ["the strongest kink in play"] : []).join(", ") + "; use the higher floor, never the sum): arousal never falls below it, including after pain, release, orgasm, act completion, or time passing."); }
   if (isStim && !painNow) { t.push("AROUSAL UPDATE: " + (sustained ? "the same continuing stimulus is not counted twice." : "this new stimulating action adds " + gain + ".") + " It counts whether it happens in person, by phone, or by message. Current arousal: " + arNow + "/10."); }
   if (painNow) { t.push("PAIN: reduce arousal by 1, but never below the current floor."); }
@@ -1152,10 +1171,10 @@ function stateDice(S) {
   for (cq = 0; cq < CANON.length; cq++) { fk = CANON[cq]; F[fk] = S.f[fk] !== undefined && trim(S.f[fk]) !== "" ? trim(S.f[fk]) : CANON_DEF[fk]; }
   F.stage = String(wordsNow ? 1 : stN); F.knows = knEff; F.open = openNew.length ? openNew.join("; ") : "none";
   var trUp = [];
-  F.training = String(F.training).replace(/\b(mouth|receiving|anal)\s*(?:level|lvl|stage)?\s*(\d)\s*,?\s*(?:progress\s*)?(\d)\s*\/\s*3/ig, function (z, k, l, p) { var lv = parseInt(l, 10), pr = parseInt(p, 10); while (pr >= 3 && lv < 5) { lv++; pr -= 3; } if (lv >= 5) { lv = 5; pr = 0; } if (lv !== parseInt(l, 10)) { trUp.push(k + " level " + lv); } return k.toLowerCase() + " level " + lv + " " + pr + "/3"; });
+  F.training = String(F.training).replace(/\b(general|mouth|receiving|anal)\s*(?:level|lvl|stage)?\s*(\d)\s*,?\s*(?:progress\s*)?(\d)\s*\/\s*3/ig, function (z, k, l, p) { var lv = parseInt(l, 10), pr = parseInt(p, 10); while (pr >= 3 && lv < 5) { lv++; pr -= 3; } if (lv >= 5) { lv = 5; pr = 0; } if (lv !== parseInt(l, 10)) { trUp.push(k + " level " + lv); } return k.toLowerCase() + " level " + lv + " " + pr + "/3"; });
   if (trUp.length) { t.push("TRAINING LEVEL: progress reached 3/3, so the level rises and progress goes back to 0 - " + trUp.join(", ") + ". Write it so in training; from now on she can do exactly what this level allows."); }
   if (rinSaw) { F.rin = "saw d" + dnNow + " - " + rinSaw.replace(/^Rin Takahara /, "").split(/,| - /)[0]; }
-  if (quietK && together) { F.submission = String(Math.min(2, (parseInt(S.f.submission, 10) || 0) + 1)); t.push("KINK, QUIET: " + quietK + " is in play - her body stays still, but she gives way a little faster, and does not know why."); } F.tension = tFin + "/10"; F.arousal = String(arNow); F.act = actNow ? "1" : "0"; F.orgasms = String(orgCount); F.stim = isStim ? stimKind : "none"; if (!inAct || actStarted) { F.intr = "0"; } F.kinks = kinksS; F.daynum = String(dnNow);
+  F.tension = tFin + "/10"; F.arousal = String(arNow); F.act = actNow ? "1" : "0"; F.orgasms = String(orgCount); F.stim = isStim ? stimKind : "none"; if (!inAct || actStarted) { F.intr = "0"; } F.kinks = kinksS; F.daynum = String(dnNow);
   if (leavesNow) { F.hpos = "-"; }
   if (together && !leavesNow) { F.away = "0"; }
   var ordPrev = ordList(S.f.orders), habL = ordList(/^none yet/i.test(String(F.habit || "")) ? "none" : F.habit), ordNew = [], ordDone = [], ordKeep = [], oq, oNow = (stN >= 1 || wordsNow) ? ordGiven(lastMsg) : [];
@@ -1282,6 +1301,7 @@ function weekdayPlace() {
   return "at her desk, working.";
 }
 var TR = {
+  general: /\b(finger|fingers|fingered|fingering|cunnilingus|rimming|handjob|hand job|masturbat\w*)\b/i,
   mouth: /\b(suck|sucks|sucking|blow ?job|blow me|use your mouth|with your mouth|in your mouth|deep ?throat)\b|\u043e\u0442\u0441\u043e\u0441|\u043c\u0438\u043d\u0435\u0442/i,
   receiving: /\b(vaginal|vagina|penetrat\w*|inside (you|her)|fuck(s|ing)? (you|her)|cock (in|inside) (you|her)|make love)\b|\u0432\u043e\u043b\u0430\u0433\u0430\u043b\u0438\u0449|\u0432\u043e\u043b\u0430\u0433\u0430\u043b\u0438\u0449\u0435/i,
   anal: /\banal(ly)?\b|\b(in|up) (the|your|her) ass\b|\bfuck (your|her) ass\b|\bass ?fuck|\bbutt ?plug|\banal plug|\u0430\u043d\u0430\u043b(\u044c\u043d|\s|[.,!?]|$)|\u0432 \u043f\u043e\u043f/i
@@ -1316,7 +1336,7 @@ function buildAct(filter, stForce) {
   var knows = rnd() < 0.5 ? "nobody" : "Mei noticing - the same technician, too often";
   var line = "STATE: " + day + " " + tm + " | " + pl.p + " | " + seasonWeather(mo, "") + " | together | capsule " + baldr + " | stage " + st + " | submission " + sub + " | bi " + rint(0, 2) +
     " | knows: " + knows + " | lies: Mei - the port keeps failing | evidence: none | rival: none | name: known (heard) | call: none | wears: " + wears + " | changed: nothing | face: " + (evening ? "evening makeup, fresh" : "work makeup, fresh") + " | orders: none" +
-    " | training: mouth level " + rint(0, 2) + " " + rint(0, 2) + "/3, receiving level " + rint(0, 1) + " " + rint(0, 2) + "/3, anal level " + rint(0, 1) + " 0/3" +
+    " | training: general level " + rint(0, 1) + " 0/3, mouth level " + rint(0, 2) + " " + rint(0, 2) + "/3, receiving level " + rint(0, 1) + " " + rint(0, 2) + "/3, anal level " + rint(0, 1) + " 0/3" +
     " | kinks: " + kink + " | latent: " + lat.join(", ") + " | done: " + (st >= 4 ? "spanking x" + rint(1, 4) : "none") + " | on her: nothing" +
     " | tension: " + rint(3, 6) + "/10 | arousal: " + rint(2, 4) + " | open: none | cycle: " + cyc +
     " | pos: " + pl.pos + " | hpos: " + pl.hpos + " | room: " + (/office/.test(pl.p) ? "door closed, partition " + (rnd() < 0.5 ? "tinted" : "clear") : "-") + " | away: 0 | daynum: " + dn + " | habit: " + (orders === "none" ? "none yet" : orders) + " | intr: 0";
@@ -1361,7 +1381,7 @@ function fragment(r, S, stN, sexy, msg) {
     if (stN < 4) { r = cutPart(r, "From stage 4, at 10 she cannot leave", "buys a pause. "); }
     if (/^on/i.test(String(S.f.baldr || "on"))) { r = cutPart(r, "With Baldr dry", ""); }
   } else if (r.indexOf("FIELDS:") === 0) {
-    if (stN < 2) { r = cutPart(r, "training: 'mouth", "'act xN; ...'. "); }
+    if (stN < 2) { r = cutPart(r, "training: 'general", "'act xN; ...'. "); }
     if (S.arousal < 4 && String(S.act || "0") !== "1") { r = cutPart(r, "intr: interruptions", "a new act begins. "); }
     if (/^none/i.test(String(S.call || "none")) && !/\b(call|phone|ring|dial)\b/i.test(msg)) { r = cutPart(r, "call: who is on the line", "or none. "); }
     if (!/\bRin\b|women|woman/i.test(msg + " " + String(S.f.rin || "") + " " + String(S.kinks || "")) || /^none/i.test(String(S.f.rin || "none")) && !/\bRin\b/i.test(msg)) { r = cutPart(r, "bi 0-5:", "latent to kinks. "); }
@@ -1546,7 +1566,7 @@ if (cmd === "help") {
 if (cmd === "resync") {
   var RSs = readBotState(), RSl = "";
   if (RSs) { var RSd = stateDice(RSs), RSj = RSd.top.join("\n").match(/\[\/\/\]: # \(STATE:[^\n]*\)/); RSl = RSj ? RSj[0] : ""; }
-  out = "\n\n[RESYNC, from the author. Not a scene: no header, no Victoria, no new events. Re-read the story you can see and the latest STATE, and rebuild the STATE so that it is true and in the current format." + (RSl ? " Start from this line, which the engine built from your last STATE: " + RSl + " - correct only what contradicts the story on the page, and keep the engine's items on open and their weights." : "") + " Every field, in this order: day HH:MM | place | weather | together or apart | capsule on or N days (Baldr) | stage N | submission N | bi N | tension: N/10 | arousal: N of 10 | wears | changed | face: her makeup and how it holds | orders: his orders not yet accepted as done | habit: his accepted rules she now keeps | pos: her, 5-10 words | hpos: him, 5-10 words | room: door open or closed, partition clear or tinted | open: !N desc @Day dN HH:MM; ... - weight !3 a threat to her, !2 her name and oversight, !1 routine; keep 'unresolved' and every item the engine set; no expired hours | knows: other people only - Mei noticing; Dave suspicious - never him, or nobody | lies: who - what; ..., or none | evidence: what - who holds it; ..., or none | rival: what Rin saw or holds, or none | name: unknown, or his name with (heard) or (file) | call: who is on the line, or none | on her: what, where @HH:MM; ... | cycle | away: days without him | daynum: N | intr: N kind, or 0 | training: from stage 2 - mouth level N k/3, receiving level N k/3, anal level N k/3 - no other tracks | kinks | latent | done: from stage 2 - act xN; .... Take every value from what actually happened on the page; where the story never set a value, use the plain default. Drop any field that is not in this list. Write first, one short line each, only what you corrected and why. Then an empty line, then the full STATE in the wrapper [//]: # (STATE: ...), one line, as the very last line.]";
+  out = "\n\n[RESYNC, from the author. Not a scene: no header, no Victoria, no new events. Re-read the story you can see and the latest STATE, and rebuild the STATE so that it is true and in the current format." + (RSl ? " Start from this line, which the engine built from your last STATE: " + RSl + " - correct only what contradicts the story on the page, and keep the engine's items on open and their weights." : "") + " Every field, in this order: day HH:MM | place | weather | together or apart | capsule on or N days (Baldr) | stage N | submission N | bi N | tension: N/10 | arousal: N of 10 | wears | changed | face: her makeup and how it holds | orders: his orders not yet accepted as done | habit: his accepted rules she now keeps | pos: her, 5-10 words | hpos: him, 5-10 words | room: door open or closed, partition clear or tinted | open: !N desc @Day dN HH:MM; ... - weight !3 a threat to her, !2 her name and oversight, !1 routine; keep 'unresolved' and every item the engine set; no expired hours | knows: other people only - Mei noticing; Dave suspicious - never him, or nobody | lies: who - what; ..., or none | evidence: what - who holds it; ..., or none | rival: what Rin saw or holds, or none | name: unknown, or his name with (heard) or (file) | call: who is on the line, or none | on her: what, where @HH:MM; ... | cycle | away: days without him | daynum: N | intr: N kind, or 0 | training: from stage 2 - general level N k/3, mouth level N k/3, receiving level N k/3, anal level N k/3 - no other tracks | kinks | latent | done: from stage 2 - act xN; .... Take every value from what actually happened on the page; where the story never set a value, use the plain default. Drop any field that is not in this list. Write first, one short line each, only what you corrected and why. Then an empty line, then the full STATE in the wrapper [//]: # (STATE: ...), one line, as the very last line.]";
 }
 if (cmd === "chapter") {
   var chMore = /more|continue|\u0434\u0430\u043b\u044c\u0448\u0435/i.test(lastMsg), chDay = /\bday\b|\u0434\u0435\u043d\u044c/i.test(lastMsg);
@@ -1624,4 +1644,4 @@ var _marks = ["\n\n[ENGINE BLOCK]", "\n\n[WORLD ENGINE", "\n\n[PAUSED BY THE AUT
 for (_mi = 0; _mi < _marks.length; _mi++) { _ix = _baseSc.indexOf(_marks[_mi]); if (_ix !== -1 && (_cut === -1 || _ix < _cut)) { _cut = _ix; } }
 if (_cut !== -1) { _baseSc = _baseSc.slice(0, _cut); }
 context.character.scenario = _baseSc + "\n\n[ENGINE BLOCK]\n[ENGINE MEMORY " + memNew + " - bookkeeping, ignore it]" + out;
-// END OF SCRIPT 2.0.10
+// END OF SCRIPT 2.0.12
