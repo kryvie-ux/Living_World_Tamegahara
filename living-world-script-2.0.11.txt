@@ -835,6 +835,11 @@ function stateDice(S) {
   if (actWas && skipMin > 0 && !actEnding) { actEnding = true; actNow = false; inAct = false; }
   var effAbs = nowAbs + skipMin;
   var contraceptionState = String(S.f.contraception || "none");
+  var unprotectedInside = /\b(finish(?:ed)?|cum(?:med)?|ejaculat\w*|come|came)\b[^.!?]{0,50}\b(inside her|in her)\b/i.test(lastMsg) && !/\b(want to|going to|about to|can i|may i)\b/i.test(lastMsg);
+  var condomUsed = /\b(with|using|wearing) (?:a )?condom\b|\bcondom (?:is )?on\b/i.test(lastMsg) && !/\bwithout (?:a )?condom\b/i.test(lastMsg);
+  if (unprotectedInside && /danger/i.test(String(S.cycle || "")) && !condomUsed && !/implant\s+installed/i.test(contraceptionState)) {
+    t.push("UNPROTECTED DANGEROUS-DAY CONTACT: the user explicitly narrated ejaculation inside Victoria without a condom during a dangerous cycle day. Start the pregnancy-risk crisis now: set contraception to crisis pending " + stampAt(dnNow, nowMin0) + ", record risk open, and have Victoria react with immediate panic and urgently seek an emergency pill. Buying/possessing is not taking. Do not write any further user action. If this message also explicitly describes his orgasm, stop the reply at that event after Victoria's immediate reaction.");
+  }
   var crisisMatch = contraceptionState.match(/crisis\s+pending\s+(@(?:[A-Za-z]{3}[a-z]*\s+)?d?\d+\s+\d{1,2}:\d{2})/i);
   var pillTakenMatch = contraceptionState.match(/pill\s+taken\s+(@(?:[A-Za-z]{3}[a-z]*\s+)?d?\d+\s+\d{1,2}:\d{2})/i);
   if (crisisMatch) {
