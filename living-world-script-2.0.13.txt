@@ -1394,8 +1394,8 @@ function randomActTime(range) {
   var start = parseInt(a[0], 10) * 60 + parseInt(a[1], 10);
   var end = parseInt(b[0], 10) * 60 + parseInt(b[1], 10);
   if (end < start) { end += 1440; }
-  var mins = rint(start, end) % 1440;
-  return (mins / 60 < 10 ? "0" : "") + Math.floor(mins / 60) + ":" + (mins % 60 < 10 ? "0" : "") + (mins % 60);
+  var rawMins = rint(start, end), dayOffset = rawMins >= 1440 ? 1 : 0, mins = rawMins % 1440;
+  return { time: (mins / 60 < 10 ? "0" : "") + Math.floor(mins / 60) + ":" + (mins % 60 < 10 ? "0" : "") + (mins % 60), dayOffset: dayOffset };
 }
 function buildAct() {
   var pl = pick(ACT_PLACES), scene = actSceneFor(pl.p), dnPool = [], i, dn, day, mo, tm;
@@ -1403,9 +1403,11 @@ function buildAct() {
     if (pl.d.join("|").toLowerCase().indexOf(DAYS[(i - 1) % 7]) !== -1) { dnPool.push(i); }
   }
   dn = dnPool[rint(0, dnPool.length - 1)];
+  var timePick = randomActTime(pl.t);
+  dn += timePick.dayOffset;
   day = capw(DAYS[(dn - 1) % 7]);
   mo = dateOf(dn).m;
-  tm = randomActTime(pl.t);
+  tm = timePick.time;
   var st = rint(3, 5), sub = st === 3 ? 2 : 3;
   var baldr = st === 5 ? rint(2, 6) + " days" : "on";
   var evening = /gala|nightclub|hotel|boutique/.test(pl.p);
@@ -1706,8 +1708,6 @@ else if (!cmd) { block += "\nThe notes for this turn are in the THIS TURN block 
 if (cmd === "act") {
   cmdNote = newestLine + " AUTHOR COMMAND " + ackTag + ". The last message is not part of the story and not an action of the technician. The first line of the reply is exactly: [ACK " + ackTag + "] - then the scene header and the scene the command asks for. " + THINK + out;
   out = block + out;
-} else if (cmd === "actmenu") {
-  cmdNote = newestLine + " AUTHOR COMMAND //act. This is a menu request, not roleplay. Ask which kind of act the player wants and reproduce the ACT MENU text from the scenario notes exactly. Do not write a scene, character action, ACK, or STATE.";
 } else if (cmd === "size") {
   out = block;
 } else if (cmd) {
