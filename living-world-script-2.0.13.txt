@@ -338,9 +338,9 @@ function arrival(s, msg) {
 }
 function findHer(s) {
   var t = s.h * 60 + s.m, d = s.day.toLowerCase().slice(0, 3), r = rnd(), away;
-  if (d === "sat" || d === "sun") { return r < 0.8 ? "at home. The floor is empty." : "at her desk, alone on the floor."; }
   if (t < 450) { return "not in yet. She arrives at 07:30."; }
   if (t >= 1080) { return "gone for the day: home, or a corporate evening."; }
+  if (d === "sat" || d === "sun") { return r < 0.8 ? "at home. The floor is empty." : "at her desk, alone on the floor."; }
   if ((d === "tue" || d === "thu") && t >= 600 && t < 780) {
     if (r < 0.2) { return "on floor 60, outside the boardroom during a short break. People are standing about."; }
     return t < 720 ? "on floor 60, in the board meeting, with Dave." : "still on 60 with the board's follow-ups.";
@@ -1155,7 +1155,7 @@ function stateDice(S) {
   // apart: his message and her day
   if (S.apart) {
     if (ARRIVE.test(lastMsg)) {
-      var when = arrival(S, lastMsg), whereNow = findHer(when), officeVisit = /\b(her office|the office|her desk|floor 91|91st|91)\b/i.test(lastMsg), visitMin = when.h * 60 + when.m, visitDay = when.day.toLowerCase().slice(0, 3), afterHoursVisit = visitMin < 450 || visitMin >= 1080, meiAtDesk = !afterHoursVisit && visitDay !== "sat" && visitDay !== "sun";
+      var when = arrival(S, lastMsg), whereNow = findHer(when), officeVisit = /\b(her office|the office|her desk|floor 91|91st|91)\b/i.test(lastMsg), visitMin = when.h * 60 + when.m, visitDay = when.day.toLowerCase().slice(0, 3), afterHoursVisit = visitMin < 450 || visitMin >= 1080, weekendVisit = visitDay === "sat" || visitDay === "sun", officeEmptyVisit = afterHoursVisit || (weekendVisit && !/at her desk/i.test(whereNow)), meiAtDesk = !afterHoursVisit && !weekendVisit;
       if (officeVisit && visitDay === "tue" && visitMin === 14 * 60 + 30) { whereNow = "away from her office on a client lunch or site visit"; }
       var priorOfficeVisits = 0, pvi, pvm, officeVisitCount = 0;
       for (pvi = 0; pvi < chatL.length; pvi++) {
@@ -1165,7 +1165,7 @@ function stateDice(S) {
       }
       officeVisitCount = officeVisit ? priorOfficeVisits + 1 : 0;
       var visitHint = "";
-      if (officeVisit && afterHoursVisit) {
+      if (officeVisit && officeEmptyVisit) {
         visitHint = " The office itself is empty: Mei has left, Victoria is not here, and nobody appears just because he came. Do not move Victoria to the office. End the scene with a brief italic player-facing hint: *Victoria isn't here. You could message her instead.*";
       } else if (officeVisit && meiAtDesk && !/at her desk/i.test(whereNow)) {
         visitHint = " Victoria is away from her office. Mei is at the assistant's desk during working hours; she receives him, politely says Lady Victoria is not in, and may or may not disclose where she went. Do not make Victoria appear. This is a real visit, not a failed scene: show Mei and the office environment.";
