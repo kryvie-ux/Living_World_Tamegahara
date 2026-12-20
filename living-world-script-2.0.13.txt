@@ -13,7 +13,7 @@
 // below are organizational only; they do not change runtime behavior.
 // ============================================================================
 
-// LIVING WORLD 2.0.32 - Janitor AI, Advanced Script (ES5)
+// LIVING WORLD 2.0.33 - Janitor AI, Advanced Script (ES5)
 // AUTHOR: ChatGPT (OpenAI), Arousal subsystem rewrite prepared at the repository owner's request.
 // A thin engine: it keeps the clock, the calendar and time skips, where she is and whether he is with her,
 // her clothes and his orders, the open items with their hours, her stage and the hidden STATE line.
@@ -24,7 +24,7 @@
 // 1. RUNTIME CONFIGURATION
 // Versioning, deterministic/random rolls, and global calendar constants.
 // ---------------------------------------------------------------------------
-var SCRIPT_VERSION = "2.0.32";
+var SCRIPT_VERSION = "2.0.33";
 
 // Training-level narrative reference. Used by stateDice when a matching track is active.
 // Describes expression only; progression and level changes are handled elsewhere.
@@ -1499,7 +1499,7 @@ function isArrivalIntent(msg) { var x = String(msg || ""); return ARRIVE_INTENT_
 var leaveNow = LEAVE.test(lastMsg) && !isIntentOnly(lastMsg);
 var arriveNow = ARRIVE.test(lastMsg) && !isArrivalIntent(lastMsg);
 var actEndOnly = ACT_END_ONLY_RX.test(lastMsg.trim());
-var nonActionIntent = isIntentOnly(lastMsg) && /\b(?:sex|intercourse|fuck|penetrat\w*|anal|vaginal|oral|blow ?job|hand ?job|deep ?throat|suck|blow|touch|kiss|finger|insert|lick|stroke|rub|plug|come|cum|orgasm|climax|masturbat\w*|cunnilingus|rimming|eat(?:\s+(?:her|you))?\s+out|go down|mouth)\b/i.test(lastMsg);
+var nonActionIntent = isIntentOnly(lastMsg) && /\b(?:sex|intercourse|fuck\w*|penetrat\w*|anal|vaginal|oral|blow ?job|hand ?job|deep ?throat|suck\w*|blow\w*|touch\w*|kiss\w*|finger\w*|insert\w*|lick\w*|stroke\w*|rub\w*|plug\w*|come|cum|orgasm\w*|climax\w*|masturbat\w*|cunnilingus|rimming|eat\w*\s+(?:her|you)\s+out|go(?:ing)? down|mouth)\b/i.test(lastMsg);
 var chatL = (context.chat && context.chat.last_messages) || [];
 var isCmd = /^\s*\/\//.test(lastMsg);
 var paused = !isCmd && isPaused(chatL, lastMsg);
@@ -1787,4 +1787,4 @@ var _marks = ["\n\n[ENGINE BLOCK]", "\n\n[WORLD ENGINE", "\n\n[PAUSED BY THE AUT
 for (_mi = 0; _mi < _marks.length; _mi++) { _ix = _baseSc.indexOf(_marks[_mi]); if (_ix !== -1 && (_cut === -1 || _ix < _cut)) { _cut = _ix; } }
 if (_cut !== -1) { _baseSc = _baseSc.slice(0, _cut); }
 context.character.scenario = _baseSc + "\n\n[ENGINE BLOCK]\n[ENGINE MEMORY " + memNew + " - bookkeeping, ignore it]" + out;
-// END OF SCRIPT 2.0.32
+// END OF SCRIPT 2.0.33
