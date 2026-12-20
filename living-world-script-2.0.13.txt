@@ -24,7 +24,7 @@
 // 1. RUNTIME CONFIGURATION
 // Versioning, deterministic/random rolls, and global calendar constants.
 // ---------------------------------------------------------------------------
-var SCRIPT_VERSION = "2.0.21";
+var SCRIPT_VERSION = "2.0.22";
 
 // Training-level narrative reference. Used by stateDice when a matching track is active.
 // Describes expression only; progression and level changes are handled elsewhere.
@@ -793,7 +793,7 @@ function activeActReplies() {
 }
 function stateDice(S) {
   var d = [], t = [], wk = !/^s/i.test(S.day), stN = parseInt(S.stage, 10) || 0, together = !S.apart, wordsNow = false;
-  var ACT_END_RX = /\b(?:stop the act|end the act|we(?:'re| are) done|pull(?:s|ed)? away from (?:her|you)|step(?:s|ped)? back from (?:her|you)|walk(?:s|ed)? away from (?:her|you)|leave(?:s|d)? her|I stop(?=\s*[.!?]*$)|I let go of (?:her|you)|that's enough|enough for now|finish the scene)\b/i;
+  var ACT_END_RX = /\b(?:stop the act|end the act|we(?:'re| are) done|pull(?:s|ed)? away from (?:her|you)|I pull away(?=\s*[.!?]*$)|step(?:s|ped)? back from (?:her|you)|I step back(?=\s*[.!?]*$)|walk(?:s|ed)? away from (?:her|you)|leave(?:s|d)? her|I stop(?=\s*[.!?]*$)|I let go(?: of (?:her|you))?(?=\s*[.!?]*$)|that's enough|enough for now|finish the scene)\b/i;
   var ACT_EXPLICIT_RX = /\b(penetrat\w*\s+(?:her|you|vagina|pussy|ass)|fuck(?:s|ed|ing)?\s+(?:her|you|me|him)(?!\s+(?:up|over|off))|intercourse|masturbat\w*|handjob|blow ?job|deep ?throat|anal sex|vaginal sex|cunnilingus|rimming|oral sex|use your mouth|go down on (?:her|you)|put it inside (?:her|you)|put your cock|insert\w*\s+(?:your |his |my )?(?:cock|dick|penis|finger|toy)|finger\w*\s+(?:her|you)(?:'s)?\s+(?:pussy|vagina|ass|clit)|touch\w* her (pussy|clit|breasts?|nipples?)|rub\w* her (pussy|clit|breasts?|nipples?)|suck\w* (?:my |your |his )?(cock|dick|penis|me|him|it)|lick\w* (?:my |your |his )?(cock|dick|penis)|put (?:my|your|his) cock in (?:her|your) mouth)\b/i;
    var actWas = /^1$/.test(String(S.act || "0")), actStarted = !actWas && ACT_EXPLICIT_RX.test(lastMsg);
   var actEnding = actWas && (ACT_END_RX.test(lastMsg) || LEAVE.test(lastMsg)), actNow = actWas && !actEnding;
@@ -1437,9 +1437,18 @@ var SCENE_STARTS = [
   { p: "elevator between floors", near: "the elevator is temporarily stopped between floors", pos: "beside the mirrored wall", hpos: "near the control panel" },
   { p: "boutique fitting room in the upper sector", near: "the sales assistant is just outside the curtain", pos: "facing the fitting-room mirror", hpos: "just inside the fitting room entrance" }
 ];
+function sceneWindow(place) {
+  if (/office|conference room|supply closet|server aisle/.test(place)) { return [8 * 60, 18 * 60 + 55]; }
+  if (/boutique/.test(place)) { return [10 * 60, 20 * 60 + 55]; }
+  if (/nightclub/.test(place)) { return [20 * 60, 22 * 60]; }
+  if (/hotel suite/.test(place)) { return [18 * 60, 22 * 60]; }
+  return [7 * 60, 22 * 60];
+}
 function buildScene() {
-  var pl = pick(SCENE_STARTS), dn = rint(1, 365), dt = dateOf(dn), day = capw(DAYS[(dn - 1) % 7]);
-  var mins = rint(7 * 60, 22 * 60), h = Math.floor(mins / 60), tm = hm(h, mins % 60);
+  var dn = rint(1, 365), dt = dateOf(dn), day = capw(DAYS[(dn - 1) % 7]), weekday = !/^s/i.test(day);
+  var candidates = SCENE_STARTS.filter(function (x) { return weekday || !/her office|conference room|supply closet|server aisle/.test(x.p); });
+  var pl = pick(candidates), win = sceneWindow(pl.p);
+  var mins = rint(win[0], win[1]), h = Math.floor(mins / 60), tm = hm(h, mins % 60);
   var st = rint(0, 5), floor = st < 2 ? 0 : st === 2 ? 1 : st === 3 ? 2 : 3;
   var sub = rint(floor, 5), season = SEASON[dt.m];
   var baldr = st < 5 ? "on" : rint(2, 6) + " days";
