@@ -13,7 +13,7 @@
 // below are organizational only; they do not change runtime behavior.
 // ============================================================================
 
-// LIVING WORLD 2.0.25 - Janitor AI, Advanced Script (ES5)
+// LIVING WORLD 2.0.26 - Janitor AI, Advanced Script (ES5)
 // AUTHOR: ChatGPT (OpenAI), Arousal subsystem rewrite prepared at the repository owner's request.
 // A thin engine: it keeps the clock, the calendar and time skips, where she is and whether he is with her,
 // her clothes and his orders, the open items with their hours, her stage and the hidden STATE line.
@@ -24,7 +24,7 @@
 // 1. RUNTIME CONFIGURATION
 // Versioning, deterministic/random rolls, and global calendar constants.
 // ---------------------------------------------------------------------------
-var SCRIPT_VERSION = "2.0.25";
+var SCRIPT_VERSION = "2.0.26";
 
 // Training-level narrative reference. Used by stateDice when a matching track is active.
 // Describes expression only; progression and level changes are handled elsewhere.
@@ -892,7 +892,7 @@ function stateDice(S) {
   }
   if (S.apart && takeIt && /port|her ticket/i.test(takeIt)) { setApart(false); }
   if (mornJump) { skipMin = 0; eventInSkip = false; skipPull = false; t = t.filter(function (x) { return !/^(HER DECISION|WHERE THE TIME STOPS|TIME PASSES|HER MOVE|CONTINUE)/.test(x); }); }
-  if (actWas && skipMin > 0 && !actEnding) { actEnding = true; actNow = false; inAct = false; }
+  if ((actWas || actStarted) && (skipMin > 0 || crossDay || mornJump) && !actEnding) { actEnding = true; actNow = false; inAct = false; }
   var effAbs = nowAbs + skipMin;
   if (skipMin > 0) {
     var tM = nowMin0 + skipMin, tH = Math.floor(tM / 60), where = (!wk) ? "at home or wherever her weekend has taken her" : tM < LEAVE_TOWER ? "still in the tower - her office, a meeting, a corridor" : tM < HOME_BY ? "in the limo on the way home" : "at the penthouse, changed out of work clothes";
@@ -1506,7 +1506,7 @@ function firstFacts(list) {
 }
 function budget(list) {
   var keep = [], ev = [], i, pr = ["INTERRUPT", "THE PHONE", "THE PLACE BREAKS IN", "SOMEONE ACTS", "CROSSING", "VICTORIA AND RIN", "RIN", "CHANCE EVENT", "OFF-SCREEN", "WEATHER", "FIVE YEARS AGO"], j, best;
-  for (i = 0; i < list.length; i++) { if (/^(KINK ROLL|IF THE DATE CHANGES)/.test(list[i])) { keep.push(list[i]); } else { ev.push(list[i]); } }
+  for (i = 0; i < list.length; i++) { if (/^(KINK ROLL|IF THE DATE CHANGES|IF HE GOES TO HER NOW|IF THEY ARE APART AND HE CALLS HER TO HIM|IF THEY ARE APART, DAY SKIP|IF HIS MESSAGE SAYS HE LEAVES|IF A NEW DAY BEGINS)/.test(list[i])) { keep.push(list[i]); } else { ev.push(list[i]); } }
   ev.sort(function (a, b) { var x = 99, y = 99; for (j = 0; j < pr.length; j++) { if (x === 99 && a.indexOf(pr[j]) !== -1) { x = j; } if (y === 99 && b.indexOf(pr[j]) !== -1) { y = j; } } return x - y; });
   return ev.slice(0, 2).concat(keep);
 }
@@ -1777,4 +1777,4 @@ var _marks = ["\n\n[ENGINE BLOCK]", "\n\n[WORLD ENGINE", "\n\n[PAUSED BY THE AUT
 for (_mi = 0; _mi < _marks.length; _mi++) { _ix = _baseSc.indexOf(_marks[_mi]); if (_ix !== -1 && (_cut === -1 || _ix < _cut)) { _cut = _ix; } }
 if (_cut !== -1) { _baseSc = _baseSc.slice(0, _cut); }
 context.character.scenario = _baseSc + "\n\n[ENGINE BLOCK]\n[ENGINE MEMORY " + memNew + " - bookkeeping, ignore it]" + out;
-// END OF SCRIPT 2.0.25
+// END OF SCRIPT 2.0.26
