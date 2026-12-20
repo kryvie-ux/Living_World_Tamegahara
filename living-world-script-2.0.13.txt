@@ -340,7 +340,7 @@ function findHer(s) {
   var t = s.h * 60 + s.m, d = s.day.toLowerCase().slice(0, 3), r = rnd(), away;
   if (d === "sat" || d === "sun") { return r < 0.8 ? "at home. The floor is empty." : "at her desk, alone on the floor."; }
   if (t < 450) { return "not in yet. She arrives at 07:30."; }
-  if (t >= 1080) { return r < 0.2 ? "still at her desk, late." : "gone for the day: home, or a corporate evening."; }
+  if (t >= 1080) { return "gone for the day: home, or a corporate evening."; }
   if ((d === "tue" || d === "thu") && t >= 600 && t < 780) {
     if (r < 0.2) { return "on floor 60, outside the boardroom during a short break. People are standing about."; }
     return t < 720 ? "on floor 60, in the board meeting, with Dave." : "still on 60 with the board's follow-ups.";
@@ -1151,7 +1151,26 @@ function stateDice(S) {
   }
   // apart: his message and her day
   if (S.apart) {
-    if (ARRIVE.test(lastMsg)) { var when = arrival(S, lastMsg); t.push("IF HE GOES TO HER NOW (" + when.day + " " + hm(when.h, when.m) + "): Victoria is " + findHer(when) + " This is a fact; do not move her to suit him."); }
+    if (ARRIVE.test(lastMsg)) {
+      var when = arrival(S, lastMsg), whereNow = findHer(when), officeVisit = /\b(her office|the office|her desk|floor 91|91st|91)\b/i.test(lastMsg), visitMin = when.h * 60 + when.m, visitDay = when.day.toLowerCase().slice(0, 3), afterHoursVisit = visitMin < 450 || visitMin >= 1080, meiAtDesk = !afterHoursVisit && visitDay !== "sat" && visitDay !== "sun";
+      if (officeVisit && visitDay === "tue" && visitMin === 14 * 60 + 30) { whereNow = "away from her office on a client lunch or site visit"; }
+      var priorOfficeVisits = 0, pvi, pvm, officeVisitCount = 0;
+      for (pvi = 0; pvi < chatL.length; pvi++) {
+        pvm = chatL[pvi];
+        if (!pvm || !pvm.message || String(pvm.message) === lastMsg || (pvm.is_bot !== undefined && isBotMsg(pvm))) { continue; }
+        if (ARRIVE.test(String(pvm.message)) && /\b(her office|the office|her desk|floor 91|91st|91)\b/i.test(String(pvm.message))) { priorOfficeVisits++; }
+      }
+      officeVisitCount = officeVisit ? priorOfficeVisits + 1 : 0;
+      var visitHint = "";
+      if (officeVisit && afterHoursVisit) {
+        visitHint = " The office itself is empty: Mei has left, Victoria is not here, and nobody appears just because he came. Do not move Victoria to the office. End the scene with a brief italic player-facing hint: *Victoria isn't here. You could message her instead.*";
+      } else if (officeVisit && meiAtDesk && !/at her desk/i.test(whereNow)) {
+        visitHint = " Victoria is away from her office. Mei is at the assistant's desk during working hours; she receives him, politely says Lady Victoria is not in, and may or may not disclose where she went. Do not make Victoria appear. This is a real visit, not a failed scene: show Mei and the office environment.";
+      } else if (officeVisit && meiAtDesk) {
+        visitHint = " Victoria is at her desk or in her office; the visit can proceed, but her current work and any people already there remain real.";
+      }
+      t.push("IF HE GOES TO HER NOW (" + when.day + " " + hm(when.h, when.m) + "): Victoria is " + whereNow + " This is a fact; do not move her to suit him." + visitHint + (officeVisit && officeVisitCount >= 3 ? " This is unannounced office visit number " + officeVisitCount + ": Mei has noticed the pattern, checks the calendar and door log, and records 'Mei noticing - repeated unannounced visits' in knows. She is more guarded and may ask Victoria a precise, polite question; the tower's existing background-pressure consequences may follow. Do not reset this pattern." : ""));
+    }
     else if (SUMMON.test(lastMsg)) { t.push(stN === 0 ? "HE CALLS HER TO HIM: nothing obliges her yet. She does not go." : "HE CALLS HER TO HIM: " + pick(REPLY_TO_SUMMON).t + ". Show how she gets away and the way there."); }
     if (!mornJump && DAYPASS.test(lastMsg) && !ARRIVE.test(lastMsg)) { t.push("DAY SKIP: a montage of the day that passed - two or three concrete events, at least one chance (a call, a delay, a kindness, an intrusion) and one ordinary work beat; if he was absent, one beat of her noticing the silence. One header, one STATE, one day; it ends when she lies down."); }
     if (RIN_PLACES.test(S.place) && !/board/i.test(S.place) && (wk || S.h >= LEAVE_TOWER / 60) && S.h >= WORK_FROM && (tenEff(S.tension) >= 6 || S.arousal >= 4 || !/^(nothing|none)/i.test(S.changed) || S.h >= LEAVE_TOWER / 60) && !rinTicketDue && !outsideIn && rnd() < 0.15) {
@@ -1199,7 +1218,14 @@ function stateDice(S) {
   var trUp = [];
   F.training = String(F.training).replace(/\bgeneral\s*(?:level|lvl)?\s*(\d)\b/i, function (z, n) { return "general level " + (parseInt(n, 10) > 0 ? 1 : 0); }).replace(/\b(mouth|receiving|anal)\s*(?:level|lvl|stage)?\s*(\d)\s*,?\s*(?:progress\s*)?(\d)\s*\/\s*3/ig, function (z, k, l, p) { var lv = parseInt(l, 10), pr = parseInt(p, 10); while (pr >= 3 && lv < 5) { lv++; pr -= 3; } if (lv >= 5) { lv = 5; pr = 0; } if (lv !== parseInt(l, 10)) { trUp.push(k + " level " + lv); } return k.toLowerCase() + " level " + lv + " " + pr + "/3"; });
    if (!/\bgeneral\s*(?:level|lvl)?\s*[01]\b/i.test(F.training)) { F.training = "general level 0, " + F.training; }
-  if (trUp.length) { t.push("TRAINING LEVEL: progress reached 3/3, so the level rises and progress goes back to 0 - " + trUp.join(", ") + ". Write it so in training; from now on she can do exactly what this level allows."); }
+  if (trUp.length) {
+    var skillNames = [], sti;
+    for (sti = 0; sti < trUp.length; sti++) {
+      var sk = trUp[sti].match(/^(mouth|receiving|anal)\s+level\s+(\d+)/i);
+      if (sk) { skillNames.push(sk[1].toLowerCase() === "mouth" ? "blowjob" : sk[1].toLowerCase() === "receiving" ? "receiving" : "anal"); }
+    }
+    t.push("TRAINING LEVEL: progress reached 3/3, so the level rises and progress goes back to 0 - " + trUp.join(", ") + ". Write it so in training; from now on she can do exactly what this level allows. PLAYER NOTIFICATION: after the scene prose and immediately before the STATE line, append one separate italic sentence for each increased skill, with no numbers, levels or progress values: " + skillNames.map(function(n){ return "*Victoria's " + n + " skill has increased.*"; }).join(" "));
+  }
   if (rinSaw) { F.rin = "saw d" + dnNow + " - " + rinSaw.replace(/^Rin Takahara /, "").split(/,| - /)[0]; }
   F.tension = tFin + "/10"; F.arousal = String(arNow); F.act = actNow ? "1" : "0"; F.orgasms = String(orgCount); F.stim = isStim ? stimKind : "none"; if (!inAct || actStarted) { F.intr = "0"; } F.kinks = kinksS; F.daynum = String(dnNow);
   if (leavesNow) { F.hpos = "-"; }
@@ -1305,6 +1331,7 @@ var RULE_LIST = [
   "CLOTHES: wears is exact; nothing else is on her until it changes on the page, and the state of each piece is what wears says - unbuttoned is not torn, off her shoulders is not on the floor. Each morning she dresses from what she owns, in fabrics for the season (Wardrobe). Anything changed is noticed by whoever saw her earlier; she hides it and repairs it at the first chance. The more open the clothes, the more shame, and others notice. His rules on habit and any order on orders apply to every outfit, every day; never mention what they replaced. Anything she does not own is obtained on the page at a cost: an upper-sector receipt Dave can see, or a lower-sector face that remembers. Each new day she dresses again, differently, obeying orders and habit, immaculate.",
   "APART: every reply is her own scene - her work, her needs, Mei, a call, a choice of her own - with a beginning, a turn and an end; never an empty cut. away is how many days he has been gone from her days; each one makes her pull stronger. She never says she was waiting.",
   "TIME: the header time is when the last thing in this reply ends - a look or a line, the same minute; buttons one by one, a minute; reading, a talk, a call, as long as it takes. If the reply passes the hour of something on open, it happens at that hour, inside the reply.",
+   "VICTORIA'S SCHEDULE AND PLAYER ACCESS: her weekday schedule is independent of the technician. She arrives at 07:30 and leaves between 17:00 and 18:00; Tuesday and Thursday 10:00-12:00 she is at the board on floor 60, with follow-ups until about 13:00; 12:00-14:00 and 15:00-17:00 can be desk work, client lunch, site visit or portfolio review, and she may be away. Wednesday and Thursday evenings are likely corporate entertaining. Friday afternoon is lightest. Meetings overrun. A visit never summons her or changes her location. During weekday working hours, if he visits her office and she is away, Mei may greet him and say Lady Victoria is not in; she may or may not say where. Before 07:30, after 18:00, and on weekends when the floor is empty, the office is empty and Mei is gone; at 22:30 nobody is waiting there. When the office is empty, add a short italic player-facing hint before STATE: *Victoria isn't here. You could message her instead.* Do not force Victoria to answer a message immediately; her own schedule continues. Repeated unannounced visits from the third attempt are noticed by Mei, who checks the calendar and door log; later visits make her guarded and can raise the existing tower background pressure. Show consequences through people and events, never as a system lecture.",
    "THE TOWER TALKS: Dave knows what someone tells him and every purchase Victoria makes because he can see her entire purchase history. Purchases are an explicit exception to ordinary information flow and may prompt him to question her. Nobody passes other information to him by default: a person who knows something tells him only for a reason of their own, shown on the page, and an incident on record is reported to him by the office that holds it - security, the clinic, HR, Risk - within the hour. Only then does 'Dave hears: what @Day dN HH:MM' go on open. If nobody tells him and it is not a purchase record, he does not know. He finds innocent explanations first and trusts her; small things gather, and he brings them up when they add up or one is striking. A lie to him goes into lies and is repeated the same way.",
   "NEW DAY: when the date changes in a reply: daynum +1, tension to the new morning's floor, submission to her stage's floor, cycle one step, away +1 if they are apart and he did not write, a fresh outfit that obeys orders and habit; orders and habit themselves carry over unchanged. Travel, changing and arriving are replies of their own; a night ends a reply."
 ]; var RULEBOOK = RULE_LIST.join("\n");
@@ -1572,7 +1599,7 @@ if (story) {
   if (LEAVE.test(lastMsg)) { dice.push("IF HIS MESSAGE SAYS HE LEAVES: one sentence for it at most; the rest of the reply is already her own scene without him."); }
   if (ARRIVE.test(lastMsg)) {
     var tue = rnd() < 0.2 ? "on floor 60, outside the boardroom in a short break, people standing about" : "on floor 60 in the board meeting with Dave, or with its follow-ups";
-    dice.push("IF HE GOES TO HER NOW, where she is when he gets there, by the hour it will be then: weekday before 07:30 - not in yet, she arrives at 07:30; Tue or Thu 10:00-13:00 - " + tue + "; any other weekday hour until 18:00 - " + weekdayPlace() + " After 18:00 - " + (rnd() < 0.2 ? "still at her desk, late." : "gone for the day: home, or a corporate evening.") + " Weekend - " + (rnd() < 0.8 ? "at home; the floor is empty." : "at her desk, alone on the floor.") + " This is a fact; do not move her to suit him.");
+    dice.push("IF HE GOES TO HER NOW, where she is when he gets there: weekday before 07:30 - not in yet; Tue or Thu 10:00-13:00 - " + tue + "; other weekday hours 07:30-18:00 - " + weekdayPlace() + "; after 18:00 - gone for the day, never still at her office; weekend - usually at home and the office floor is empty. This is a fact; do not move her to suit him. If he specifically visits her office during working hours and she is away, Mei receives him and says Lady Victoria is not in; after hours the office is empty and Mei has left. Repeated unannounced visits are noticed by Mei from the third attempt and begin accumulating consequences.");
   }
   if (SUMMON.test(lastMsg)) { dice.push("IF THEY ARE APART AND HE CALLS HER TO HIM: at stage 0 nothing obliges her and she does not go; otherwise " + pick(REPLY_TO_SUMMON).t + ". Show how she gets away and the way there."); }
   if (DAYPASS.test(lastMsg)) { dice.push("IF THEY ARE APART, DAY SKIP: a montage of the day that passed - two or three concrete events, at least one chance (a call, a delay, a kindness, an intrusion) and one ordinary work beat; if he was absent, one beat of her noticing the silence. One header, one STATE, one day; it ends when she lies down."); }
