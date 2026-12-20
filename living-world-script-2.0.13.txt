@@ -13,7 +13,7 @@
 // below are organizational only; they do not change runtime behavior.
 // ============================================================================
 
-// LIVING WORLD 2.0.37 - Janitor AI, Advanced Script (ES5)
+// LIVING WORLD 2.0.38 - Janitor AI, Advanced Script (ES5)
 // AUTHOR: ChatGPT (OpenAI), Arousal subsystem rewrite prepared at the repository owner's request.
 // A thin engine: it keeps the clock, the calendar and time skips, where she is and whether he is with her,
 // her clothes and his orders, the open items with their hours, her stage and the hidden STATE line.
@@ -24,7 +24,7 @@
 // 1. RUNTIME CONFIGURATION
 // Versioning, deterministic/random rolls, and global calendar constants.
 // ---------------------------------------------------------------------------
-var SCRIPT_VERSION = "2.0.37";
+var SCRIPT_VERSION = "2.0.38";
 
 // Training-level narrative reference. Used by stateDice when a matching track is active.
 // Describes expression only; progression and level changes are handled elsewhere.
@@ -1134,7 +1134,7 @@ function stateDice(S) {
   }
   var floorAll = Math.max(flr, typeof kFloor === "number" ? kFloor : 0);
   var arBefore = clampN(S.arousal, 0, 10), arNow = arBefore, trainingText = String(S.training || "");
-  var stimRx = /\b(kiss|kisses|kissed|fondle|fondles|fondled|caress|caresses|caressed|stroke|strokes|stroked|intercourse|have sex|make love|masturbat\w*|handjob|blow ?job|deep ?throat|anal sex|vaginal sex|cunnilingus|rimming|sexting|dirty talk|phone sex|cybersex|orgasm|climax|erotic message|nudes?)\b|\b(?:finger|fingers|fingered|fingering)\s+(?:her|your)(?:'s)?(?:\s+(?:pussy|vagina|ass|clit))?\b|\binsert\w*\s+(?:my|your|his)\s+(?:cock|dick|penis|finger|toy)\s+(?:into|in)\s+(?:her|your)\s+(?:pussy|vagina|ass|anus|mouth)\b|\b(?:put|insert)\w*\s+(?:my|your|his)\s+(?:cock|dick|penis)\s+(?:in|into)\s+(?:her|your)\s+mouth\b|\b(?:make|tell|ask|order|have)\s+her\s+to\s+suck\s+(?:me|him|my|your|his)\b|\b(?:make|have)\s+her\s+take\s+(?:my|your|his)\s+(?:cock|dick|penis)\s+in\s+(?:her|your)\s+mouth\b|\beat\s+(?:her|you)\s+out\b|\buse my mouth on (?:her|you)\b|\bpenetrat\w*\s+(?:her|your)\s+(?:pussy|vagina|ass|anus)\b|\bfuck(?:s|ed|ing)?\s+(?:her|you)(?!\s+(?:up|over|off|plan|plans|schedule|career|chances|life|mind))(?:\s+(?:in\s+the\s+)?ass)?\b|\b(?:she\s+)?suck(?:s|ed|ing)?\s+(?:my|your|his)\s+(?:cock|dick|penis)\b|\bsuck(?:s|ed|ing)?\s+her\s+(?:cock|dick|penis)\b|\b(?:touch|touches|touched|rub|rubs|rubbed|press|presses|pressed|lick|licks|licked)\b[^.!?]{0,45}\b(breast|breasts|nipples?|chest|tits|thighs?|pussy|vagina|clit|clitoris|crotch|ass|genitals?)\b|\b(text|message|call|phone|voice|send)\b[^.!?]{0,70}\b(want you|need you|come for me|think about us|touch yourself|take your clothes off|dirty|naked|sex)\b/i;
+  var stimRx = /\b(kiss|kisses|kissed|fondle|fondles|fondled|caress|caresses|caressed|stroke|strokes|stroked|intercourse|have sex|make love|masturbat\w*|handjob|blow ?job|deep ?throat|anal sex|vaginal sex|cunnilingus|rimming|sexting|dirty talk|phone sex|cybersex|orgasm|climax|erotic message|nudes?)\b|\b(?:finger|fingers|fingered|fingering)\s+(?:her|your)(?:'s)?(?:\s+(?:pussy|vagina|ass|clit))?\b|\binsert\w*\s+(?:my|your|his)\s+(?:cock|dick|penis|finger|toy)\s+(?:into|in)\s+(?:her|your)\s+(?:pussy|vagina|ass|anus|mouth)\b|\b(?:put|insert)\w*\s+(?:my|your|his)\s+(?:cock|dick|penis)\s+(?:in|into)\s+(?:her|your)\s+mouth\b|\b(?:make|tell|ask|order|have)\s+her\s+to\s+suck\s+(?:me|him|my|your|his)\b|\b(?:make|have)\s+her\s+take\s+(?:my|your|his)\s+(?:cock|dick|penis)\s+in\s+(?:her|your)\s+mouth\b|\beat\s+(?:her|you)\s+out\b|\buse my mouth on (?:her|you)\b|\bpenetrat\w*\s+(?:her|your)\s+(?:pussy|vagina|ass|anus)\b|\bpenetrat\w*\s+(?:her|you)(?!\s+(?:ass|anus|defenses|mind|security|career|argument|point))\b|\bfuck(?:s|ed|ing)?\s+(?:her|you)(?!\s+(?:up|over|off|plan|plans|schedule|career|chances|life|mind))(?:\s+(?:in\s+the\s+)?ass)?\b|\b(?:she\s+)?suck(?:s|ed|ing)?\s+(?:my|your|his)\s+(?:cock|dick|penis)\b|\b(?:she\s+)?lick(?:s|ed|ing)?\s+(?:my|your|his)\s+(?:cock|dick|penis)\b|\bsuck(?:s|ed|ing)?\s+her\s+(?:cock|dick|penis)\b|\b(?:touch|touches|touched|rub|rubs|rubbed|press|presses|pressed|lick|licks|licked)\b[^.!?]{0,45}\b(breast|breasts|nipples?|chest|tits|thighs?|pussy|vagina|clit|clitoris|crotch|ass|genitals?)\b|\b(text|message|call|phone|voice|send)\b[^.!?]{0,70}\b(want you|need you|come for me|think about us|touch yourself|take your clothes off|dirty|naked|sex)\b/i;
   var analStim = TR.anal.test(lastMsg);
   var mouthStim = !analStim && TR.mouth.test(lastMsg);
   var receivingStim = !analStim && !mouthStim && TR.receiving.test(lastMsg);
@@ -1415,7 +1415,7 @@ function weekdayPlace() {
 // [5B] Message classification and command-trigger patterns.
 var TR = {
   anal: /\b(?:anal\s+penetration|penetrat\w*\s+(?:her|your)\s+(?:ass|anus)|fuck(?:s|ed|ing)?\s+(?:her|your)\s+ass|fuck(?:s|ed|ing)?\s+(?:her|your)\s+in\s+the\s+ass|insert\w*\s+(?:my|your|his)\s+(?:cock|dick|penis|finger|toy)\s+(?:into|in)\s+(?:her|your)\s+(?:ass|anus)|finger\w*\s+(?:her|your)(?:'s)?\s+(?:ass|anus)|ass ?fuck|butt ?plug|anal plug|anal sex)\b|\u0430\u043d\u0430\u043b(\u044c\u043d|\s|[.,!?]|$)|\u0432 \u043f\u043e\u043f/i,
-  mouth: /\b(?:she\s+)?suck(?:s|ed|ing)?\s+(?:my|your|his)\s+(?:cock|dick|penis)|\b(?:make|tell|ask|order|have)\s+her\s+to\s+(?:suck|deep ?throat)|\b(?:ask|tell|order)\s+her\s+for\s+(?:a\s+)?blow ?job|\b(?:blow ?job|deep ?throat)\b|\b(?:put|insert)\w*\s+(?:my|your|his)\s+(?:cock|dick|penis)\s+(?:in|into)\s+(?:her|your)\s+mouth|\b(?:make|have)\s+her\s+take\s+(?:my|your|his)\s+(?:cock|dick|penis)\s+in\s+(?:her|your)\s+mouth|\buse your mouth on (?:me|him)|\bher mouth on (?:me|him)|suck(?:s|ed|ing)?\s+her\s+(?:cock|dick|penis)|\u043e\u0442\u0441\u043e\u0441|\u043c\u0438\u043d\u0435\u0442/i,
+  mouth: /\b(?:she\s+)?suck(?:s|ed|ing)?\s+(?:my|your|his)\s+(?:cock|dick|penis)|lick(?:s|ed|ing)?\s+(?:my|your|his)\s+(?:cock|dick|penis)|\b(?:make|tell|ask|order|have)\s+her\s+to\s+(?:suck|deep ?throat)|\b(?:ask|tell|order)\s+her\s+for\s+(?:a\s+)?blow ?job|\b(?:blow ?job|deep ?throat)\b|\b(?:put|insert)\w*\s+(?:my|your|his)\s+(?:cock|dick|penis)\s+(?:in|into)\s+(?:her|your)\s+mouth|\b(?:make|have)\s+her\s+take\s+(?:my|your|his)\s+(?:cock|dick|penis)\s+in\s+(?:her|your)\s+mouth|\buse your mouth on (?:me|him)|\bher mouth on (?:me|him)|suck(?:s|ed|ing)?\s+her\s+(?:cock|dick|penis)|\u043e\u0442\u0441\u043e\u0441|\u043c\u0438\u043d\u0435\u0442/i,
   receiving: /\b(?:penetrat\w*\s+(?:her|you)(?!\s+(?:ass|anus|defenses|mind|security|career|argument|point))|fuck(?:s|ed|ing)?\s+(?:her|you)(?!\s+(?:ass|up|over|off|plan|plans|schedule|career|chances|life|mind))|insert\w*\s+(?:my|your|his)\s+(?:cock|dick|penis|finger|toy)\s+(?:into|in)\s+(?:her|your)\s+(?:pussy|vagina)|finger\w*\s+(?:her|your)(?:'s)?\s+(?:pussy|vagina)|inside (?:you|her)(?!\s+mouth)|cock (?:in|inside) (?:you|her)(?!\s+mouth)|make love|have sex(?: with (?:her|you))?|intercourse with (?:her|you)|finger\w*\s+(?:her|you)(?:'s)?(?:\s+(?:pussy|vagina))?)\b|\u0432\u043e\u043b\u0430\u0433\u0430\u043b\u0438\u0449\u0435/i
 };
 var LEAVE = /\bI\s+(?:leave(?=\s*(?:[.!?,;]|$|["']))|leave\s+(?:now|here|her|her alone|the (?:room|office|building|tower|floor|elevator|lift|car|limo|hotel|suite))|exit(?: the (?:room|office|building|tower|floor))?|walk (?:away|off|out)(?: of (?:the )?(?:room|office|building|tower|floor))?|step out(?: of (?:the )?(?:room|office|building|tower|floor))?|go out(?: of (?:the )?(?:room|office|building|tower|floor))?|go back (?:down|to)|head (?:back|down|out|home)|go (?:down|home)|am leaving)\b|\b(?:leave|walk out|step out|go out)\s+(?:of\s+)?(?:the\s+)?(?:room|office|building|tower|floor|elevator|lift|car|limo|hotel|suite)\b|\bI'm leaving\b|\u0443\u0445\u043e\u0436\u0443|\u0432\u044b\u0445\u043e\u0436\u0443/i;
@@ -1788,4 +1788,4 @@ var _marks = ["\n\n[ENGINE BLOCK]", "\n\n[WORLD ENGINE", "\n\n[PAUSED BY THE AUT
 for (_mi = 0; _mi < _marks.length; _mi++) { _ix = _baseSc.indexOf(_marks[_mi]); if (_ix !== -1 && (_cut === -1 || _ix < _cut)) { _cut = _ix; } }
 if (_cut !== -1) { _baseSc = _baseSc.slice(0, _cut); }
 context.character.scenario = _baseSc + "\n\n[ENGINE BLOCK]\n[ENGINE MEMORY " + memNew + " - bookkeeping, ignore it]" + out;
-// END OF SCRIPT 2.0.37
+// END OF SCRIPT 2.0.38
