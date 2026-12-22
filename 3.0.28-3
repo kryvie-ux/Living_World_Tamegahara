@@ -1797,11 +1797,13 @@ if (story) {
     if (botStates(2).length <= 1 && S.daynum <= 1 && /^mon/i.test(S.day) && !SKIP_RX.test(lastNar) && !DAYPASS.test(lastNar)) { S.weather = "rain"; }
     CUR_STAGE = parseInt(S.stage, 10) || 0; CUR_S = S;
     var sd = stateDice(S);
-      if (S.apart) {
-        var commForPrompt = classifyPlayerCommunication(lastMsg, S.apart);
-        if (commForPrompt === "message") { top.push("HIS MESSAGE: the explicit message action is the only content that reaches Victoria. It is delivered to her phone; she decides whether she notices, opens, reads or replies. Do not narrate his words as spoken."); }
-        else if (commForPrompt === "phone_call") { top.push("HIS CALL: the explicit phone call is the only channel reaching Victoria. It rings as one incoming call; she decides whether to answer. Only an answered call becomes a conversation. Do not narrate his words as spoken before she answers."); }
-        else { top.push("NO CHANNEL: he is elsewhere. Nothing in his current message is heard, seen or otherwise received by Victoria. Do not narrate his words, actions or intentions as reaching her."); }
+      var commForPrompt = classifyPlayerCommunication(lastMsg, S.apart);
+      if (commForPrompt === "message") {
+        top.push("HIS MESSAGE: the explicit message action is the only content that reaches Victoria. It is delivered to her phone; she decides whether she notices, opens, reads or replies. Do not narrate his words as spoken.");
+      } else if (commForPrompt === "phone_call") {
+        top.push("HIS CALL: the explicit phone call is the only channel reaching Victoria. It rings as one incoming call; she decides whether to answer. Only an answered call becomes a conversation. Do not narrate his words as spoken before she answers.");
+      } else if (S.apart) {
+        top.push("NO CHANNEL: he is elsewhere. Nothing in his current message is heard, seen or otherwise received by Victoria. Do not narrate his words, actions or intentions as reaching her.");
       } else if (!(SKIP_RX.test(lastNar) || DAYPASS.test(lastNar)) || /["\u201c]/.test(lastMsg)) {
         top.push("HIS MESSAGE: decide by its meaning what he said and what he did - words addressed to her were spoken, a description of his body or hands is action; quotation marks and asterisks are optional. If it describes no action, he did nothing with his body: he spoke from where hpos puts him, and no touch, breath or grip of his is added. Begin with what she does, not with how his words land; never write what he does, says, thinks or decides. She has of his message what her own senses reach from where she is." +
           (isStall(lastMsg) ? " He gives her almost nothing: it is a silence, and she cannot stand it. She acts on her own guess - speaks first, moves, makes the mistake." : ""));
